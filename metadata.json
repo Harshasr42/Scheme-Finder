@@ -1,0 +1,7 @@
+{
+  "name": "YojanaSetu",
+  "description": "AI-powered platform to discover and check eligibility for Indian government welfare schemes, bridging the gap between policy and beneficiaries.",
+  "requestFramePermissions": [
+    "geolocation"
+  ]
+}
