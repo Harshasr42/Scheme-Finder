@@ -13,10 +13,22 @@ export type { EligibilityResult, Scheme, SearchResult, UserProfile, Verdict } fr
 const readCache = <T>(key: string) => readJson("session", "api:" + key) as T | undefined;
 const writeCache = (key: string, value: unknown) => writeJson("session", "api:" + key, value);
 
-async function postJson<T>(path: string, body: unknown): Promise<ApiResult<T>> {
+// Identical requests already on the way share one network call (double clicks, React StrictMode dev effects).
+const inFlight = new Map<string, Promise<ApiResult<unknown>>>();
+
+function postJson<T>(path: string, body: unknown): Promise<ApiResult<T>> {
   const cacheKey = `${path}:${JSON.stringify(body)}`;
   const hit = readCache<T>(cacheKey);
-  if (hit !== undefined) return { ok: true, data: hit };
+  if (hit !== undefined) return Promise.resolve({ ok: true, data: hit });
+
+  const pending = inFlight.get(cacheKey);
+  if (pending) return pending as Promise<ApiResult<T>>;
+  const request = send<T>(path, body, cacheKey).finally(() => inFlight.delete(cacheKey));
+  inFlight.set(cacheKey, request);
+  return request;
+}
+
+async function send<T>(path: string, body: unknown, cacheKey: string): Promise<ApiResult<T>> {
 
   let response: Response;
   try {
