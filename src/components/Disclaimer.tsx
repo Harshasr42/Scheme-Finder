@@ -3,5 +3,5 @@ export const DISCLAIMER =
   "Informational only, not an official government site. Always confirm on the official portal before applying.";
 
 export function Disclaimer({ className = "" }: { className?: string }) {
-  return <p className={`text-xs text-stone-500 ${className}`}>{DISCLAIMER}</p>;
+  return <p className={`text-xs text-ink-muted ${className}`}>{DISCLAIMER}</p>;
 }

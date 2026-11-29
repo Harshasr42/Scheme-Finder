@@ -6,6 +6,7 @@ import { useEligibility } from "./hooks/useEligibility";
 import { useHashRoute } from "./hooks/useHashRoute";
 import { useProfile } from "./hooks/useProfile";
 import { useSchemeSearch } from "./hooks/useSchemeSearch";
+import { useTheme } from "./hooks/useTheme";
 import { LANGUAGES } from "./constants";
 import { profileCompleteness } from "./lib/profile";
 import { readJson, writeJson } from "./lib/storage";
@@ -35,6 +36,7 @@ export default function App() {
   const [submittedQuery, setSubmittedQuery] = useState("");
   const search = useSchemeSearch();
   const eligibility = useEligibility();
+  const theme = useTheme();
 
   useEffect(() => writeJson("local", "language", language), [language]);
 
@@ -76,8 +78,15 @@ export default function App() {
   const handleSelectScheme = (scheme: Scheme) => navigate({ view: "scheme-detail", schemeId: scheme.id });
 
   return (
-    <div className="min-h-screen bg-stone-50">
-      <NavBar view={view} language={language} onLanguageChange={setLanguage} onNavigate={goTo} />
+    <div className="min-h-screen">
+      <NavBar
+        view={view}
+        language={language}
+        onLanguageChange={setLanguage}
+        onNavigate={goTo}
+        theme={theme.pref}
+        onThemeChange={theme.setPref}
+      />
 
       <main className="max-w-4xl mx-auto px-4 py-8">
         <AnimatePresence mode="wait">
