@@ -27,7 +27,7 @@ export function NavBar({ view, language, onLanguageChange, onNavigate, theme, on
     <header className="sticky top-0 z-50 border-b border-line bg-paper/90 backdrop-blur">
       <nav className="mx-auto flex max-w-4xl items-center justify-between gap-2 px-4 py-2" aria-label="Main">
         <a href="#/" className="rounded-control" aria-label="YojanaSetu home">
-          <Logo />
+          <Logo compact={view !== "landing"} />
         </a>
 
         <div className="flex items-center gap-1">
