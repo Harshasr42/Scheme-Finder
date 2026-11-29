@@ -21,7 +21,8 @@ import {
   GraduationCap
 } from "lucide-react";
 import { type UserProfile, type Scheme, type EligibilityResult, searchSchemes, analyzeEligibility } from "./services/api";
-import { STATES, CATEGORIES, INITIAL_PROFILE, LANGUAGES } from "./constants";
+import { STATES, CATEGORIES, GENDERS, INITIAL_PROFILE, LANGUAGES } from "./constants";
+import { parseNumberInput, profileCompleteness } from "./lib/profile";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
@@ -94,6 +95,8 @@ export default function App() {
     }
     setIsAnalyzing(false);
   };
+
+  const completeness = profileCompleteness(profile);
 
   const updateProfile = (updates: Partial<UserProfile>) => {
     setProfile(prev => ({ ...prev, ...updates }));
@@ -210,13 +213,13 @@ export default function App() {
                   <div className="flex justify-between items-end mb-1">
                     <h2 className="text-2xl font-display font-bold">Your Profile</h2>
                     <span className="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-1 rounded-md">
-                      {Math.round(((Object.values(profile).filter(v => v !== "" && v !== 0).length) / Object.keys(profile).length) * 100)}% Complete
+                      {completeness}% Complete
                     </span>
                   </div>
                   <div className="h-1.5 w-full bg-stone-100 rounded-full overflow-hidden">
                     <motion.div 
                       initial={{ width: 0 }}
-                      animate={{ width: `${((Object.values(profile).filter(v => v !== "" && v !== 0).length) / Object.keys(profile).length) * 100}%` }}
+                      animate={{ width: `${completeness}%` }}
                       className="h-full bg-emerald-500"
                     />
                   </div>
@@ -233,9 +236,23 @@ export default function App() {
                     <input 
                       type="number" 
                       value={profile.age ?? ""}
-                      onChange={(e) => updateProfile({ age: parseInt(e.target.value) })}
+                      onChange={(e) => updateProfile({ age: parseNumberInput(e.target.value) })}
                       className="mt-1 block w-full rounded-xl border-stone-200 bg-stone-50 px-4 py-2 focus:border-emerald-500 focus:ring-emerald-500"
                     />
+                  </label>
+
+                  <label className="block">
+                    <span className="text-sm font-medium text-stone-700 flex items-center gap-2">
+                      <User className="w-4 h-4" /> Gender
+                    </span>
+                    <select
+                      value={profile.gender}
+                      onChange={(e) => updateProfile({ gender: e.target.value as UserProfile["gender"] })}
+                      className="mt-1 block w-full rounded-xl border-stone-200 bg-stone-50 px-4 py-2"
+                    >
+                      <option value="" disabled>Select gender</option>
+                      {GENDERS.map(g => <option key={g} value={g}>{g}</option>)}
+                    </select>
                   </label>
 
                   <label className="block">
@@ -258,7 +275,7 @@ export default function App() {
                     <input 
                       type="number" 
                       value={profile.annualIncome ?? ""}
-                      onChange={(e) => updateProfile({ annualIncome: parseInt(e.target.value) })}
+                      onChange={(e) => updateProfile({ annualIncome: parseNumberInput(e.target.value) })}
                       className="mt-1 block w-full rounded-xl border-stone-200 bg-stone-50 px-4 py-2"
                     />
                   </label>
@@ -334,7 +351,7 @@ export default function App() {
               exit={{ opacity: 0 }}
               className="space-y-6"
             >
-              {Math.round(((Object.values(profile).filter(v => v !== "" && v !== 0).length) / Object.keys(profile).length) * 100) < 100 && (
+              {completeness < 100 && (
                 <div 
                   onClick={() => setView("profile")}
                   className="bg-emerald-50 border border-emerald-100 p-4 rounded-2xl flex items-center justify-between cursor-pointer hover:bg-emerald-100 transition-colors"
@@ -350,12 +367,12 @@ export default function App() {
                   </div>
                   <div className="flex items-center gap-3">
                     <span className="text-xs font-bold text-emerald-700">
-                      {Math.round(((Object.values(profile).filter(v => v !== "" && v !== 0).length) / Object.keys(profile).length) * 100)}%
+                      {completeness}%
                     </span>
                     <div className="h-1.5 w-20 bg-emerald-200 rounded-full overflow-hidden">
                       <div 
                         className="h-full bg-emerald-600" 
-                        style={{ width: `${((Object.values(profile).filter(v => v !== "" && v !== 0).length) / Object.keys(profile).length) * 100}%` }} 
+                        style={{ width: `${completeness}%` }} 
                       />
                     </div>
                   </div>

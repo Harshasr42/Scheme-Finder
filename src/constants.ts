@@ -4,11 +4,11 @@ import type { UserProfile } from "./services/api";
 export { CATEGORIES, GENDERS, LANGUAGES, STATES } from "../shared/constants";
 
 export const INITIAL_PROFILE: UserProfile = {
-  age: 0,
+  age: null,
   gender: "",
   state: "Maharashtra",
   category: "General",
-  annualIncome: 0,
+  annualIncome: null,
   occupation: "",
   isStudent: false,
   isFarmer: false,
