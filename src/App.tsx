@@ -590,20 +590,9 @@ export default function App() {
                                 <XCircle className="w-7 h-7" />
                               </div>
                             )}
-                            <div>
-                              <p className="font-bold text-lg">
-                                {eligibility.isEligible ? "Likely Eligible" : "Not Eligible"}
-                              </p>
-                              <div className="flex items-center gap-2">
-                                <div className="h-2 w-24 bg-stone-200 rounded-full overflow-hidden">
-                                  <div 
-                                    className={cn("h-full", eligibility.isEligible ? "bg-emerald-500" : "bg-red-500")} 
-                                    style={{ width: `${eligibility.confidenceScore}%` }} 
-                                  />
-                                </div>
-                                <span className="text-xs text-stone-500">{eligibility.confidenceScore}% match</span>
-                              </div>
-                            </div>
+                            <p className="font-bold text-lg">
+                              {eligibility.isEligible ? "Likely Eligible" : "Not Eligible"}
+                            </p>
                           </div>
                           
                           <p className="text-sm text-stone-700 leading-relaxed">
