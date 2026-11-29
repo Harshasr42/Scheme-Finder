@@ -82,6 +82,7 @@ export function ProfileView({ profile, onChange, onClear, onDone }: Props) {
               onChange={(e) => onChange({ state: e.target.value as UserProfile["state"] })}
               className="mt-1 block w-full rounded-xl border-stone-200 bg-stone-50 px-4 py-2"
             >
+              <option value="" disabled>Select state</option>
               {STATES.map((s) => <option key={s} value={s}>{s}</option>)}
             </select>
           </label>
@@ -107,6 +108,7 @@ export function ProfileView({ profile, onChange, onClear, onDone }: Props) {
               onChange={(e) => onChange({ category: e.target.value as UserProfile["category"] })}
               className="mt-1 block w-full rounded-xl border-stone-200 bg-stone-50 px-4 py-2"
             >
+              <option value="" disabled>Select category</option>
               {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
           </label>

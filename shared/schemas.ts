@@ -8,8 +8,9 @@ const text = (max: number) => z.string().trim().max(max);
 export const UserProfileSchema = z.object({
   age: z.number().int().min(0).max(120).nullable(),
   gender: z.union([z.enum(GENDERS), z.literal("")]),
-  state: z.enum(STATES),
-  category: z.enum(CATEGORIES),
+  // "" = not answered yet. Never pre-filled: a default would read as a real answer.
+  state: z.union([z.enum(STATES), z.literal("")]),
+  category: z.union([z.enum(CATEGORIES), z.literal("")]),
   annualIncome: z.number().min(0).max(1_000_000_000).nullable(),
   occupation: text(100),
   isStudent: z.boolean(),

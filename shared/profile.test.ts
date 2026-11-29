@@ -26,5 +26,6 @@ describe("missingProfileFields", () => {
   it("names only unanswered fields", () => {
     expect(missingProfileFields(complete)).toEqual([]);
     expect(missingProfileFields({ ...complete, age: null, occupation: " " })).toEqual(["Age", "Occupation"]);
+    expect(missingProfileFields({ ...complete, state: "", category: "" })).toEqual(["State", "Category"]);
   });
 });

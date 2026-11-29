@@ -15,8 +15,8 @@ export function parseStoredProfile(raw: unknown): UserProfile {
   const valid =
     numberOrNull(p.age, 120) &&
     (p.gender === "" || oneOf(GENDERS, p.gender)) &&
-    oneOf(STATES, p.state) &&
-    oneOf(CATEGORIES, p.category) &&
+    (p.state === "" || oneOf(STATES, p.state)) &&
+    (p.category === "" || oneOf(CATEGORIES, p.category)) &&
     numberOrNull(p.annualIncome, 1_000_000_000) &&
     typeof p.occupation === "string" && p.occupation.length <= 100 &&
     [p.isStudent, p.isFarmer, p.isPWD, p.isBPL].every((b) => typeof b === "boolean");

@@ -6,8 +6,8 @@ export { CATEGORIES, GENDERS, LANGUAGES, STATES } from "../shared/constants";
 export const INITIAL_PROFILE: UserProfile = {
   age: null,
   gender: "",
-  state: "Maharashtra",
-  category: "General",
+  state: "",
+  category: "",
   annualIncome: null,
   occupation: "",
   isStudent: false,
