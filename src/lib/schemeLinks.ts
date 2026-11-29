@@ -28,7 +28,7 @@ function safeHref(raw: unknown): string {
 export function schemeLinks(scheme: Scheme, grounded: boolean): SchemeLink[] {
   const href = safeHref(scheme.officialLink);
   if (!href) return [MYSCHEME_LINK];
-  if (grounded) return [{ href, label: "Official Portal", applyLabel: "Apply on Official Portal" }];
+  if (grounded) return [{ href, label: "Official portal", applyLabel: "Apply on the official portal" }];
   const unverified = "Department website (unverified)";
   return [{ href, label: unverified, applyLabel: unverified }, MYSCHEME_LINK];
 }

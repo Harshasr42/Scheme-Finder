@@ -1,19 +1,23 @@
-import { motion } from "motion/react";
-import { AlertCircle, ArrowRight, CheckCircle, Flag, HelpCircle, Languages, Loader2, XCircle } from "lucide-react";
+import { AlertCircle, ArrowLeft, CheckCircle, Flag, HelpCircle, Languages, XCircle } from "lucide-react";
 import { matchScheme, type Confirmations, type Reason, type RuleStatus } from "../../shared/match";
 import { toMatchProfile } from "../../shared/profile";
 import { unknownFields } from "../../shared/recordFields";
 import type { SchemeRecord } from "../../shared/schemeRecord";
 import { Disclaimer } from "../components/Disclaimer";
 import { DocumentChecklist } from "../components/DocumentChecklist";
-import { ErrorNotice } from "../components/ErrorNotice";
 import { MissingDetails } from "../components/MissingDetails";
+import { SourceQuote } from "../components/SourceQuote";
 import { DeadlineBadge, SourceBadge } from "../components/TrustBadges";
+import { VerdictBadge } from "../components/VerdictBadge";
+import { Badge } from "../components/ui/Badge";
+import { Button, buttonStyles } from "../components/ui/Button";
+import { Skeleton } from "../components/ui/Skeleton";
+import { ErrorState } from "../components/ui/States";
 import { useExplain } from "../hooks/useExplain";
 import { cn } from "../lib/cn";
+import { LANG_CODE } from "../lib/langCodes";
 import { reportErrorHref } from "../lib/reportError";
 import type { AnswerPatch, Answers } from "../lib/studentFields";
-import { VERDICT_UI } from "../lib/verdict";
 import type { Language } from "../types";
 
 type Props = {
@@ -27,10 +31,10 @@ type Props = {
 };
 
 const STATUS_ICON: Record<RuleStatus, { Icon: typeof CheckCircle; className: string; label: string }> = {
-  met: { Icon: CheckCircle, className: "text-emerald-600", label: "Meets" },
-  not_met: { Icon: XCircle, className: "text-red-600", label: "Doesn't meet" },
-  missing: { Icon: HelpCircle, className: "text-amber-600", label: "Not answered" },
-  unconfirmed: { Icon: HelpCircle, className: "text-amber-600", label: "Not confirmed" },
+  met: { Icon: CheckCircle, className: "text-ok", label: "Meets" },
+  not_met: { Icon: XCircle, className: "text-danger", label: "Doesn't meet" },
+  missing: { Icon: HelpCircle, className: "text-warn", label: "Not answered" },
+  unconfirmed: { Icon: HelpCircle, className: "text-warn", label: "Not confirmed" },
 };
 
 const FIELD_LABELS: Record<string, string> = {
@@ -49,152 +53,174 @@ const FIELD_LABELS: Record<string, string> = {
   grievance_url: "Grievance link",
 };
 
+const linkStyles = "font-semibold text-brand underline underline-offset-2 hover:text-brand-hover";
+
 /** A verified scheme: facts from the official source, verdict from code, AI only for translation. */
 export function VerifiedSchemeView({ record, answers, confirmations, language, onAnswer, onConfirm, onBack }: Props) {
   const profile = toMatchProfile(answers.profile, answers.student);
   const match = matchScheme(record, profile, confirmations);
   const explanation = useExplain(record.id, language, profile, confirmations);
   const ai = explanation.result?.ai ?? null;
-  const verdict = VERDICT_UI[match.verdict];
   const notStated = unknownFields(record).filter((f) => f !== "deadline_verified_on" && f !== "application_open");
   const reportHref = reportErrorHref(record.id, record.name, window.location.href);
   const steps = record.requires_nsp_otr
     ? ["Complete One Time Registration (OTR) on the National Scholarship Portal, if you haven't already.", ...record.how_to_apply]
     : record.how_to_apply;
   const officialLinks = record.official_url ? [{ href: record.official_url, label: "Official page", applyLabel: "Go to the official portal" }] : [];
+  const portal = record.portal === "other" ? "official" : record.portal;
 
   return (
-    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} className="space-y-6">
-      <button onClick={onBack} className="flex items-center gap-2 text-stone-500 hover:text-emerald-600 transition-colors">
-        <ArrowRight className="w-4 h-4 rotate-180" /> Back to schemes
-      </button>
+    <article className="mx-auto max-w-2xl space-y-8">
+      <Button variant="quiet" size="sm" onClick={onBack} className="-ml-3">
+        <ArrowLeft aria-hidden /> Back to scholarships
+      </Button>
 
-      <article className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-stone-100 space-y-6">
-        <header className="space-y-3">
-          <span className="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-1 rounded-md inline-block">
-            Verified · {record.level === "central" ? "Central" : record.state} scheme
-          </span>
-          <h1 className="text-3xl font-display font-bold">{record.name}</h1>
-          {record.ministry_or_department && <p className="text-stone-600">{record.ministry_or_department}</p>}
-          <SourceBadge record={record} />
-          <Disclaimer />
-          <DeadlineBadge record={record} />
-        </header>
+      <header className="space-y-4">
+        <div className="flex flex-wrap gap-2">
+          <Badge tone="brand">Verified</Badge>
+          <Badge>{record.level === "central" ? "Central scheme" : `${record.state} scheme`}</Badge>
+          {record.academic_year && <Badge>{record.academic_year}</Badge>}
+        </div>
+        <h1 className="text-2xl sm:text-3xl">{record.name}</h1>
+        {record.ministry_or_department && <p className="text-ink-muted">{record.ministry_or_department}</p>}
+        <SourceBadge record={record} />
+        <Disclaimer />
+        <DeadlineBadge record={record} />
+      </header>
 
-        <section aria-labelledby="verdict-heading" className={cn("p-5 rounded-2xl border space-y-4", verdict.panel)}>
-          <div className="flex items-center gap-3">
-            <div className={cn("w-11 h-11 rounded-full flex items-center justify-center shrink-0", verdict.badge)}>
-              <verdict.Icon className="w-6 h-6" aria-hidden />
+      {/* Neutral surface so the highlighted source quotes stay legible; the badge carries the verdict colour. */}
+      <section aria-labelledby="verdict-heading" className="space-y-5 rounded-panel border border-line bg-surface p-4 sm:p-5">
+        <div className="space-y-2">
+          <h2 id="verdict-heading" className="sr-only">
+            Your result
+          </h2>
+          <VerdictBadge verdict={match.verdict} verified className="px-3 py-1 text-sm" />
+          <p className="text-sm text-ink-muted">Checked against the official rules, using only your answers. Not a final decision.</p>
+        </div>
+        <ul className="space-y-4">
+          {match.reasons.map((reason) => (
+            <ReasonRow key={reason.rule} reason={reason} portal={portal} />
+          ))}
+        </ul>
+        <MissingDetails record={record} match={match} answers={answers} confirmations={confirmations} onAnswer={onAnswer} onConfirm={onConfirm} />
+      </section>
+
+      {language !== "English" && (
+        <section aria-labelledby="ai-heading" className="space-y-3 rounded-panel border border-line bg-surface p-4 sm:p-5">
+          <h2 id="ai-heading" className="flex items-center gap-2 text-lg">
+            <Languages className="size-5 text-brand" aria-hidden /> {language} translation
+          </h2>
+          <p className="text-sm text-ink-muted">Machine translation of the English text on this page. The English text is the verified original.</p>
+          {explanation.isLoading ? (
+            <div role="status" className="space-y-2">
+              <span className="sr-only">Translating</span>
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-5/6" />
+              <Skeleton className="h-4 w-2/3" />
             </div>
-            <div>
-              <h2 id="verdict-heading" className="font-bold text-lg">{verdict.label}</h2>
-              <p className="text-xs text-stone-600">Checked against the official rules, using only your answers. Not a final decision.</p>
+          ) : explanation.error ? (
+            <ErrorState title="Couldn't translate" message={explanation.error} onRetry={explanation.retry} />
+          ) : explanation.result?.aiRejected ? (
+            <p className="text-sm">The translation was hidden because it didn't match the verified text. Read the English text below.</p>
+          ) : ai ? (
+            <div lang={LANG_CODE[language]} className="space-y-3">
+              <p>{ai.summary}</p>
+              <TranslatedList title="Why" items={ai.reasons} />
+              <TranslatedList title="Benefits" items={ai.benefits} />
+              <TranslatedList title="Documents" items={ai.documents} />
+              <TranslatedList title="How to apply" items={ai.how_to_apply} ordered />
             </div>
-          </div>
-          <ul className="space-y-2">
-            {match.reasons.map((reason) => <ReasonRow key={reason.rule} reason={reason} />)}
-          </ul>
-          <MissingDetails
-            record={record}
-            match={match}
-            answers={answers}
-            confirmations={confirmations}
-            onAnswer={onAnswer}
-            onConfirm={onConfirm}
-          />
+          ) : null}
         </section>
+      )}
 
-        {language !== "English" && (
-          <section aria-labelledby="ai-heading" className="p-5 rounded-2xl border border-sky-200 bg-sky-50 space-y-3">
-            <h2 id="ai-heading" className="font-bold flex items-center gap-2">
-              <Languages className="w-5 h-5 text-sky-700" aria-hidden /> AI translation of verified text ({language})
-            </h2>
-            <p className="text-xs text-stone-600">Machine translation of the English text on this page. The English text is the verified original.</p>
-            {explanation.isLoading ? (
-              <p className="text-sm text-stone-600 flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" aria-hidden /> Translating…</p>
-            ) : explanation.error ? (
-              <ErrorNotice title="Couldn't translate" message={explanation.error} onRetry={explanation.retry} />
-            ) : explanation.result?.aiRejected ? (
-              <p className="text-sm text-stone-700">The translation was hidden because it didn't match the verified text. Please read the English text below.</p>
-            ) : ai ? (
-              <div className="space-y-3 text-sm text-stone-800">
-                <p>{ai.summary}</p>
-                <TranslatedList title="Why" items={ai.reasons} />
-                <TranslatedList title="Benefits" items={ai.benefits} />
-                <TranslatedList title="Documents" items={ai.documents} />
-                <TranslatedList title="How to apply" items={ai.how_to_apply} ordered />
-              </div>
-            ) : null}
-          </section>
+      <section aria-labelledby="benefits-heading" className="space-y-3">
+        <h2 id="benefits-heading" className="text-lg">
+          Benefits
+        </h2>
+        <BulletList items={record.benefits} />
+      </section>
+
+      <section aria-labelledby="apply-heading" className="space-y-3">
+        <h2 id="apply-heading" className="text-lg">
+          How to apply
+        </h2>
+        {steps.length > 0 ? (
+          <ol className="space-y-3">
+            {steps.map((s, i) => (
+              <li key={i} className="flex gap-3">
+                <span aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-full bg-surface-sunk text-sm font-semibold">
+                  {i + 1}
+                </span>
+                <span className="pt-0.5">{s}</span>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <NotStated />
         )}
+      </section>
 
-        <section aria-labelledby="benefits-heading">
-          <h2 id="benefits-heading" className="font-bold text-lg mb-2">Benefits</h2>
-          <BulletList items={record.benefits} />
-        </section>
+      <DocumentChecklist documents={record.documents} links={officialLinks} intro="Listed in the official source:" />
 
-        <section aria-labelledby="apply-heading">
-          <h2 id="apply-heading" className="font-bold text-lg mb-2">How to apply</h2>
-          {steps.length > 0 ? (
-            <ol className="list-decimal pl-5 space-y-1 text-sm text-stone-700">{steps.map((s, i) => <li key={i}>{s}</li>)}</ol>
-          ) : (
-            <NotStated />
-          )}
-        </section>
-
-        <DocumentChecklist documents={record.documents} links={officialLinks} intro="Documents listed in the official source:" />
-
-        <section aria-labelledby="help-heading" className="space-y-2 text-sm">
-          <h2 id="help-heading" className="font-bold text-lg">Help and corrections</h2>
-          {record.grievance_url ? (
-            <a href={record.grievance_url} target="_blank" rel="noopener noreferrer" className="text-emerald-700 underline">
-              Official grievance / helpdesk page
-            </a>
-          ) : (
-            <p className="text-stone-600">The official source doesn't give a grievance link.</p>
-          )}
-          {notStated.length > 0 && (
-            <p className="text-stone-600">
-              <AlertCircle className="w-4 h-4 inline mr-1 text-amber-600" aria-hidden />
-              Not stated in the official source: {notStated.map((f) => FIELD_LABELS[f] ?? f).join(", ")}.
-            </p>
-          )}
-          {reportHref ? (
-            <a href={reportHref} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-stone-300 text-stone-700 hover:bg-stone-50">
-              <Flag className="w-4 h-4" aria-hidden /> Report an error
-            </a>
-          ) : (
-            <button type="button" disabled className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-stone-200 text-stone-400 cursor-not-allowed">
-              <Flag className="w-4 h-4" aria-hidden /> Report an error (not set up yet)
-            </button>
-          )}
-        </section>
-      </article>
-    </motion.div>
+      <section aria-labelledby="help-heading" className="space-y-3 border-t border-line pt-6">
+        <h2 id="help-heading" className="text-lg">
+          Help and corrections
+        </h2>
+        {record.grievance_url ? (
+          <a href={record.grievance_url} target="_blank" rel="noopener noreferrer" className={linkStyles}>
+            Official grievance and helpdesk page
+          </a>
+        ) : (
+          <p className="text-sm text-ink-muted">The official source doesn't give a grievance link.</p>
+        )}
+        {notStated.length > 0 && (
+          <p className="flex gap-2 text-sm text-ink-muted">
+            <AlertCircle className="mt-0.5 size-4 shrink-0 text-warn" aria-hidden />
+            <span>Not stated in the official source: {notStated.map((f) => FIELD_LABELS[f] ?? f).join(", ")}.</span>
+          </p>
+        )}
+        {reportHref ? (
+          <a href={reportHref} target="_blank" rel="noopener noreferrer" className={buttonStyles("secondary", "sm")}>
+            <Flag aria-hidden /> Report an error
+          </a>
+        ) : (
+          <Button variant="secondary" size="sm" disabled>
+            <Flag aria-hidden /> Report an error (not set up yet)
+          </Button>
+        )}
+      </section>
+    </article>
   );
 }
 
-function ReasonRow({ reason }: { reason: Reason }) {
+/** One rule: the result in plain words, with the official sentence it came from always visible. */
+function ReasonRow({ reason, portal }: { reason: Reason; portal: string }) {
   const { Icon, className, label } = STATUS_ICON[reason.status];
   return (
-    <li className="text-sm text-stone-700 flex gap-2">
-      <Icon className={cn("w-4 h-4 mt-0.5 shrink-0", className)} aria-label={label} />
-      <div>
-        <p>
+    <li className="flex gap-2.5">
+      <Icon className={cn("mt-0.5 size-5 shrink-0", className)} aria-label={label} />
+      <div className="min-w-0 space-y-2">
+        <p className="font-semibold">
           {reason.text}
-          {!reason.mandatory && <span className="ml-2 text-xs text-stone-500">(optional rule)</span>}
+          {!reason.mandatory && <span className="ml-2 text-sm font-normal text-ink-muted">(optional rule)</span>}
         </p>
-        <details className="text-xs text-stone-500">
-          <summary className="cursor-pointer">Official wording</summary>
-          <blockquote className="mt-1 border-l-2 border-stone-300 pl-2 italic">{reason.source_quote}</blockquote>
-        </details>
+        <SourceQuote quote={reason.source_quote} portal={portal} />
       </div>
     </li>
   );
 }
 
 function BulletList({ items }: { items: readonly string[] }) {
-  return items.length > 0 ? <ul className="list-disc pl-5 space-y-1 text-sm text-stone-700">{items.map((b, i) => <li key={i}>{b}</li>)}</ul> : <NotStated />;
+  return items.length > 0 ? (
+    <ul className="list-disc space-y-1.5 pl-5 marker:text-ink-faint">
+      {items.map((b, i) => (
+        <li key={i}>{b}</li>
+      ))}
+    </ul>
+  ) : (
+    <NotStated />
+  );
 }
 
 function TranslatedList({ title, items, ordered = false }: { title: string; items: string[]; ordered?: boolean }) {
@@ -202,10 +228,14 @@ function TranslatedList({ title, items, ordered = false }: { title: string; item
   const List = ordered ? "ol" : "ul";
   return (
     <div>
-      <p className="font-medium">{title}</p>
-      <List className={cn("pl-5 space-y-1", ordered ? "list-decimal" : "list-disc")}>{items.map((t, i) => <li key={i}>{t}</li>)}</List>
+      <h3 className="text-base font-semibold">{title}</h3>
+      <List className={cn("space-y-1 pl-5", ordered ? "list-decimal" : "list-disc")}>
+        {items.map((t, i) => (
+          <li key={i}>{t}</li>
+        ))}
+      </List>
     </div>
   );
 }
 
-const NotStated = () => <p className="text-sm text-stone-500 italic">Not stated in the official source.</p>;
+const NotStated = () => <p className="text-sm italic text-ink-muted">Not stated in the official source.</p>;

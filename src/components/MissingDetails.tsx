@@ -2,6 +2,7 @@ import type { Confirmations, MatchResult } from "../../shared/match";
 import type { SchemeRecord } from "../../shared/schemeRecord";
 import type { AnswerPatch, Answers } from "../lib/studentFields";
 import { StudentQuestion } from "./StudentQuestion";
+import { YesNo } from "./ui/YesNo";
 
 type Props = {
   record: SchemeRecord;
@@ -21,10 +22,12 @@ export function MissingDetails({ record, match, answers, confirmations, onAnswer
   if (match.missingFields.length === 0 && conditions.length === 0) return null;
 
   return (
-    <section aria-labelledby="missing-heading" className="bg-white p-4 rounded-xl border border-amber-200 space-y-5">
+    <section aria-labelledby="missing-heading" className="space-y-5 rounded-control border border-line bg-paper p-4">
       <div>
-        <h4 id="missing-heading" className="text-sm font-bold text-amber-900">Answer these to get a clear result</h4>
-        <p className="text-xs text-stone-500">Saved on this device only.</p>
+        <h3 id="missing-heading" className="text-base font-semibold">
+          Answer these to get a clear result
+        </h3>
+        <p className="text-sm text-ink-muted">Your result updates as you answer. Saved on this device only.</p>
       </div>
 
       {match.missingFields.map((field) => (
@@ -32,21 +35,11 @@ export function MissingDetails({ record, match, answers, confirmations, onAnswer
       ))}
 
       {conditions.map((c) => (
-        <div key={c.id} role="group" aria-labelledby={`cond-${c.id}`}>
-          <p id={`cond-${c.id}`} className="text-sm font-medium text-stone-700">Does this apply to you? {c.text}</p>
-          <div className="mt-1 flex gap-2">
-            {([true, false] as const).map((option) => (
-              <button
-                key={String(option)}
-                type="button"
-                aria-pressed={confirmations[c.id] === option}
-                onClick={() => onConfirm(c.id, option)}
-                className="min-w-16 px-4 py-2 rounded-xl border text-sm bg-stone-50 border-stone-200 text-stone-600 hover:border-emerald-300"
-              >
-                {option ? "Yes" : "No"}
-              </button>
-            ))}
-          </div>
+        <div key={c.id} className="space-y-1.5">
+          <p id={`cond-${c.id}`} className="text-sm font-semibold">
+            Does this apply to you? {c.text}
+          </p>
+          <YesNo value={confirmations[c.id] ?? null} onChange={(v) => onConfirm(c.id, v)} clearable={false} labelledBy={`cond-${c.id}`} />
         </div>
       ))}
     </section>
