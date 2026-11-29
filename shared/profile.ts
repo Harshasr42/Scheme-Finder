@@ -15,7 +15,9 @@ export function missingProfileFields(profile: UserProfile): string[] {
  * Unanswered fields read "not provided" rather than 0 or blank. A typed income of 0 is a real answer (₹0).
  */
 export function describeProfile(profile: UserProfile): Array<[label: string, value: string]> {
-  return [
+  // "Occupation: Student" already says it; don't repeat it as "Student: Yes".
+  const studentSaidInOccupation = profile.isStudent && profile.occupation.trim().toLowerCase() === "student";
+  const rows: Array<[label: string, value: string]> = [
     ["Age", profile.age ? String(profile.age) : NOT_PROVIDED],
     ["Gender", orNotProvided(profile.gender)],
     ["State", orNotProvided(profile.state)],
@@ -27,4 +29,5 @@ export function describeProfile(profile: UserProfile): Array<[label: string, val
     ["Person with disability", yesNo(profile.isPWD)],
     ["BPL card holder", yesNo(profile.isBPL)],
   ];
+  return studentSaidInOccupation ? rows.filter(([label]) => label !== "Student") : rows;
 }
