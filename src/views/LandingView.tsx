@@ -1,45 +1,106 @@
-import { motion } from "motion/react";
-import { ArrowRight, CheckCircle, FileText, Search } from "lucide-react";
+import { useState } from "react";
+import { CheckCircle, Search } from "lucide-react";
+import { SourceQuote } from "../components/SourceQuote";
+import { VerdictBadge } from "../components/VerdictBadge";
+import { Button, buttonStyles } from "../components/ui/Button";
+import { Input } from "../components/ui/Field";
 
-const FEATURES = [
-  { icon: Search, title: "Smart Discovery", desc: "Find schemes tailored to your profile automatically." },
-  { icon: CheckCircle, title: "AI Eligibility", desc: "Instantly check if you qualify with high accuracy." },
-  { icon: FileText, title: "Document Guide", desc: "Get a personalized checklist for applications." },
+const STEPS = [
+  { title: "Tell us about your studies", text: "Every question is optional and stays on this device." },
+  { title: "Search for a scholarship", text: "Schemes we've checked against official sources come first. Anything else is marked Not verified." },
+  { title: "Check each rule", text: "See which rules you meet, the official wording behind each one, and how to apply." },
 ];
 
-export function LandingView({ onStart }: { onStart: () => void }) {
+type Props = { onSearch: (query: string) => void; onStart: () => void };
+
+export function LandingView({ onSearch, onStart }: Props) {
+  const [query, setQuery] = useState("");
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -20 }}
-      className="text-center py-12"
-    >
-      <h1 className="text-5xl md:text-7xl font-display font-bold mb-6 leading-tight">
-        Your Bridge to <span className="gradient-text">Welfare Benefits</span>
-      </h1>
-      <p className="text-xl text-stone-600 mb-10 max-w-2xl mx-auto">
-        AI-powered platform that helps you discover, understand, and check your eligibility for thousands of Indian government schemes.
-      </p>
+    <div className="space-y-14 py-4 sm:py-10">
+      <section className="grid items-start gap-10 md:grid-cols-[1.15fr_1fr]">
+        <div className="space-y-5">
+          <h1 className="max-w-[16ch] text-2xl font-bold sm:text-3xl">Find scholarships that fit you, and see why.</h1>
+          <p className="max-w-prose text-lg text-ink-muted">
+            We check each scholarship's rules against your details. Every rule is copied from the official scheme page,
+            with the date we checked it.
+          </p>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-        {FEATURES.map((item) => (
-          <div key={item.title} className="bg-white p-6 rounded-2xl shadow-sm border border-stone-100">
-            <div className="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center mx-auto mb-4">
-              <item.icon className="w-6 h-6" />
+          <form
+            role="search"
+            className="flex flex-col gap-2 sm:flex-row"
+            onSubmit={(e) => {
+              e.preventDefault();
+              onSearch(query.trim());
+            }}
+          >
+            <label htmlFor="home-search" className="sr-only">
+              Search scholarships
+            </label>
+            <Input
+              id="home-search"
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="e.g. post matric, disability, Karnataka"
+              className="sm:flex-1"
+            />
+            <Button type="submit">
+              <Search aria-hidden /> Search
+            </Button>
+          </form>
+          <p className="text-sm text-ink-muted">
+            Better matches if you{" "}
+            <button type="button" onClick={onStart} className="font-semibold text-brand underline underline-offset-2 hover:text-brand-hover">
+              add your details first
+            </button>
+            .
+          </p>
+        </div>
+
+        <figure className="rounded-panel border border-line bg-surface p-4 sm:p-5">
+          <figcaption className="mb-4 text-sm text-ink-muted">Example: how one rule is checked</figcaption>
+          <div className="flex gap-2.5">
+            <CheckCircle className="mt-0.5 size-5 shrink-0 text-ok" aria-label="Meets" />
+            <div className="min-w-0 space-y-2">
+              <p className="font-semibold">Your family income is within the limit</p>
+              <SourceQuote quote="Family income not exceeding Rs. 2.5 lakh per annum." portal="scheme" />
             </div>
-            <h3 className="font-bold mb-2">{item.title}</h3>
-            <p className="text-sm text-stone-500">{item.desc}</p>
           </div>
-        ))}
-      </div>
+          <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-line pt-4">
+            <VerdictBadge verdict="likely_eligible" verified />
+            <span className="text-sm text-ink-muted">when every required rule is met</span>
+          </div>
+        </figure>
+      </section>
 
-      <button
-        onClick={onStart}
-        className="bg-emerald-600 text-white px-8 py-4 rounded-full text-lg font-bold hover:bg-emerald-700 transition-all shadow-lg hover:shadow-emerald-200 flex items-center gap-2 mx-auto"
-      >
-        Start Your Profile <ArrowRight className="w-5 h-5" />
-      </button>
-    </motion.div>
+      <section aria-labelledby="how-heading" className="space-y-5">
+        <h2 id="how-heading" className="text-xl">
+          How it works
+        </h2>
+        <ol className="grid gap-6 sm:grid-cols-3">
+          {STEPS.map((step, i) => (
+            <li key={step.title} className="flex gap-3 sm:flex-col sm:gap-2">
+              <span
+                aria-hidden
+                className="flex size-8 shrink-0 items-center justify-center rounded-full border border-ok-line bg-brand-soft text-sm font-bold text-brand-soft-ink"
+              >
+                {i + 1}
+              </span>
+              <div>
+                <h3 className="text-base font-semibold">{step.title}</h3>
+                <p className="text-sm text-ink-muted">{step.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <button type="button" onClick={onStart} className={buttonStyles("secondary")}>
+          Add your details
+        </button>
+      </section>
+
+      <p className="max-w-prose border-l-2 border-line-strong pl-3 text-sm text-ink-muted">
+        We never ask for your Aadhaar number, phone number or address. Your answers are saved on this device only.
+      </p>
+    </div>
   );
 }
