@@ -103,7 +103,8 @@
 }
 
 @theme {
-  /* Type scale: ratio 1.25 from a 16px body. Line heights loosen for Indic scripts below. */
+  /* Type scale: ratio 1.25 from a 16px body. Line heights loosen for Indic scripts below.
+     Minimums: xs (13px) is for badges and captions only; body text, hints and errors use sm (15px) or larger. */
   --text-xs: 0.8125rem;
   --text-xs--line-height: 1.45;
   --text-sm: 0.9375rem;
@@ -136,6 +137,10 @@
   /* Indic and Nastaliq scripts have tall ascenders, matras and stacked conjuncts. */
   :lang(hi), :lang(mr), :lang(kn), :lang(bn), :lang(ta), :lang(te), :lang(gu), :lang(pa), :lang(or), :lang(ml) {
     line-height: 1.75;
+    /* Indic glyphs render smaller than Latin at the same size, so their text never goes below 14px:
+       the token covers text-xs inside, max() covers size inherited from a smaller parent. */
+    --text-xs: 0.875rem;
+    font-size: max(1em, 0.875rem);
   }
   :lang(ur) {
     line-height: 2.1;

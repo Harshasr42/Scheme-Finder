@@ -89,6 +89,15 @@ export default function DesignGallery() {
           <p lang="kn" className="text-xl font-semibold">ವಿದ್ಯಾರ್ಥಿವೇತನ ಹುಡುಕಿ</p>
           <p lang="kn">ಅರ್ಜಿ ಸಲ್ಲಿಸುವ ಮೊದಲು ಅಧಿಕೃತ ಪೋರ್ಟಲ್‌ನಲ್ಲಿ ಕೊನೆಯ ದಿನಾಂಕ ಮತ್ತು ಅರ್ಹತೆಯನ್ನು ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಿ.</p>
         </div>
+        <div className="space-y-2 rounded-panel border border-line bg-surface p-4">
+          {(["text-xs", "text-sm", "text-base"] as const).map((size) => (
+            <div key={size} className={size}>
+              <p className="text-ink-muted">{size === "text-xs" ? "13px (badges, captions)" : size === "text-sm" ? "15px (hints, small body)" : "16px (body)"}</p>
+              <p lang="hi">पारिवारिक आय ₹2,50,000 से अधिक नहीं होनी चाहिए।</p>
+              <p lang="kn">ಕುಟುಂಬದ ಆದಾಯ ₹2,50,000 ಮೀರಬಾರದು.</p>
+            </div>
+          ))}
+        </div>
       </Section>
 
       <Section title="Buttons">
@@ -98,6 +107,7 @@ export default function DesignGallery() {
           <Button variant="quiet">Show all documents</Button>
           <Button variant="danger">Clear saved details</Button>
           <Button disabled>Disabled</Button>
+          <Button variant="secondary" disabled>Disabled secondary</Button>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button size="sm">Small primary</Button>

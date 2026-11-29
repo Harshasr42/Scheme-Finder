@@ -20,12 +20,12 @@ export function Toggle({ label, hint, checked, onChange, disabled }: Props) {
       aria-describedby={hint ? `${id}-hint` : undefined}
       disabled={disabled}
       onClick={() => onChange(!checked)}
-      className="group flex w-full min-h-11 items-center justify-between gap-4 rounded-control py-2 text-left disabled:opacity-50"
+      className="group flex w-full min-h-11 items-center justify-between gap-4 rounded-control py-2 text-left disabled:cursor-not-allowed disabled:opacity-60"
     >
       <span>
         <span className="block text-sm font-semibold text-ink">{label}</span>
         {hint && (
-          <span id={`${id}-hint`} className="block text-xs text-ink-muted">
+          <span id={`${id}-hint`} className="block text-sm text-ink-muted">
             {hint}
           </span>
         )}
