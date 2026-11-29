@@ -23,6 +23,7 @@ import {
 import { type UserProfile, type Scheme, type EligibilityResult, searchSchemes, analyzeEligibility } from "./services/api";
 import { STATES, CATEGORIES, GENDERS, INITIAL_PROFILE, LANGUAGES } from "./constants";
 import { parseNumberInput, profileCompleteness } from "./lib/profile";
+import { describeProfile, NOT_PROVIDED } from "../shared/profile";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
@@ -611,6 +612,18 @@ export default function App() {
                               </ul>
                             </div>
                           )}
+
+                          <div className="bg-white/50 p-3 rounded-xl">
+                            <p className="text-xs font-bold text-stone-500 uppercase mb-2">Based on your details</p>
+                            <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
+                              {describeProfile(profile).map(([label, value]) => (
+                                <div key={label} className="contents">
+                                  <dt className="text-stone-500">{label}</dt>
+                                  <dd className={value === NOT_PROVIDED ? "text-amber-700 italic" : "text-stone-700"}>{value}</dd>
+                                </div>
+                              ))}
+                            </dl>
+                          </div>
                         </div>
                       ) : analysisError ? (
                         <ErrorNotice
