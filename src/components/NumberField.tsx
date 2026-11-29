@@ -1,4 +1,5 @@
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { Field, Input } from "./ui/Field";
 
 type Props = {
   label: ReactNode;
@@ -18,11 +19,9 @@ type Props = {
  * reports null ("not provided"), so an out-of-range number is never saved or sent to the API.
  */
 export function NumberField({ label, value, onChange, min, max, integer = false, errorText, hint }: Props) {
-  const id = useId();
   const [text, setText] = useState(value === null ? "" : String(value));
   const parsed = parseValue(text, min, max, integer);
   const invalid = text.trim() !== "" && parsed === null;
-  const describedBy = [hint && `${id}-hint`, invalid && `${id}-error`].filter(Boolean).join(" ") || undefined;
 
   // Follow outside changes (e.g. "Clear saved details") without wiping invalid text the user is fixing.
   useEffect(() => {
@@ -30,35 +29,26 @@ export function NumberField({ label, value, onChange, min, max, integer = false,
   }, [value]);
 
   return (
-    <label className="block" htmlFor={id}>
-      <span className="text-sm font-medium text-stone-700 flex items-center gap-2">{label}</span>
-      {hint && (
-        <span id={`${id}-hint`} className="mt-0.5 block text-xs text-stone-500">
-          {hint}
-        </span>
+    <Field label={label} hint={hint} error={invalid ? errorText : undefined}>
+      {({ id, describedBy }) => (
+        <Input
+          id={id}
+          type="number"
+          inputMode={integer ? "numeric" : "decimal"}
+          min={min}
+          max={max}
+          step={integer ? 1 : "any"}
+          value={text}
+          aria-invalid={invalid}
+          aria-describedby={describedBy}
+          onChange={(e) => {
+            setText(e.target.value);
+            onChange(parseValue(e.target.value, min, max, integer));
+          }}
+          className="tabular-nums"
+        />
       )}
-      <input
-        id={id}
-        type="number"
-        inputMode={integer ? "numeric" : "decimal"}
-        min={min}
-        max={max}
-        step={integer ? 1 : "any"}
-        value={text}
-        aria-invalid={invalid}
-        aria-describedby={describedBy}
-        onChange={(e) => {
-          setText(e.target.value);
-          onChange(parseValue(e.target.value, min, max, integer));
-        }}
-        className="mt-1 block w-full rounded-xl border-stone-200 bg-stone-50 px-4 py-2 focus:border-emerald-500 focus:ring-emerald-500 aria-invalid:border-red-400 aria-invalid:bg-red-50"
-      />
-      {invalid && (
-        <span id={`${id}-error`} className="mt-1 block text-xs text-red-600">
-          {errorText}
-        </span>
-      )}
-    </label>
+    </Field>
   );
 }
 
