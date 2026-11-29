@@ -1,5 +1,4 @@
-import { useEffect, useState } from "react";
-import { AnimatePresence } from "motion/react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Footer } from "./components/Footer";
 import { NavBar } from "./components/NavBar";
 import { useEligibility } from "./hooks/useEligibility";
@@ -16,12 +15,15 @@ import type { Language, View } from "./types";
 import { DashboardView } from "./views/DashboardView";
 import { LandingView } from "./views/LandingView";
 import { ProfileView } from "./views/ProfileView";
-import { SchemeDetailView } from "./views/SchemeDetailView";
 import { SchemeNotFoundView } from "./views/SchemeNotFoundView";
-import { VerifiedSchemeView } from "./views/VerifiedSchemeView";
 import { toMatchProfile } from "../shared/profile";
 import { VERIFIED_SCHEMES } from "../shared/schemes.generated";
 import { searchVerified } from "../shared/verifiedSearch";
+import { DetailSkeleton } from "./components/ui/Skeleton";
+
+// Scheme pages load on demand, so the first visit downloads only the landing, search and profile code.
+const SchemeDetailView = lazy(() => import("./views/SchemeDetailView").then((m) => ({ default: m.SchemeDetailView })));
+const VerifiedSchemeView = lazy(() => import("./views/VerifiedSchemeView").then((m) => ({ default: m.VerifiedSchemeView })));
 
 function loadLanguage(): Language {
   const saved = readJson("local", "language");
@@ -58,9 +60,15 @@ export default function App() {
   const findVerified = (query: string) => searchVerified(VERIFIED_SCHEMES, query, matchProfile, confirmations);
   const verifiedHits = findVerified(submittedQuery);
 
-  const handleSearch = () => {
-    setSubmittedQuery(searchQuery);
-    if (findVerified(searchQuery).length === 0) search.search(searchQuery, profile);
+  const runSearch = (query: string) => {
+    setSubmittedQuery(query);
+    if (findVerified(query).length === 0) search.search(query, profile);
+  };
+  const handleSearch = () => runSearch(searchQuery);
+  const searchFromHome = (query: string) => {
+    setSearchQuery(query);
+    runSearch(query);
+    goTo("dashboard");
   };
 
   // First visit to the dashboard runs a search. Empty results or an error don't re-trigger it
@@ -88,9 +96,9 @@ export default function App() {
         onThemeChange={theme.setPref}
       />
 
-      <main className="max-w-4xl mx-auto px-4 py-8">
-        <AnimatePresence mode="wait">
-          {view === "landing" && <LandingView key="landing" onStart={() => goTo("profile")} />}
+      <main className="mx-auto max-w-4xl px-4 py-6 sm:py-10">
+        <Suspense fallback={<DetailSkeleton />}>
+          {view === "landing" && <LandingView key="landing" onSearch={searchFromHome} onStart={() => goTo("profile")} />}
 
           {view === "profile" && (
             <ProfileView
@@ -149,7 +157,7 @@ export default function App() {
           {((view === "scheme-detail" && !selectedScheme) || (view === "verified-detail" && !verifiedRecord)) && (
             <SchemeNotFoundView key="scheme-not-found" onBack={() => goTo("dashboard")} />
           )}
-        </AnimatePresence>
+        </Suspense>
       </main>
 
       <Footer />

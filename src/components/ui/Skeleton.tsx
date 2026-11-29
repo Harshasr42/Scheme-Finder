@@ -19,3 +19,16 @@ export function SchemeCardSkeleton() {
     </div>
   );
 }
+
+/** Placeholder while a scheme page's code loads. */
+export function DetailSkeleton() {
+  return (
+    <div role="status" className="mx-auto max-w-2xl space-y-4">
+      <span className="sr-only">Loading</span>
+      <Skeleton className="h-6 w-24 rounded-full" />
+      <Skeleton className="h-9 w-4/5" />
+      <Skeleton className="h-4 w-1/2" />
+      <Skeleton className="h-32 w-full rounded-panel" />
+    </div>
+  );
+}
