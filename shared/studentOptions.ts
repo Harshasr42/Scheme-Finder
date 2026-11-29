@@ -41,3 +41,30 @@ export const MODE_LABELS: Record<StudyMode, string> = { regular: "Regular", dist
 export type LevelOfStudy = (typeof LEVELS_OF_STUDY)[number];
 export type StudyMode = (typeof STUDY_MODES)[number];
 export type Minority = (typeof MINORITIES)[number];
+
+/**
+ * Student answers, stored on this device only (separate from the general profile, so AI search requests
+ * never include them). null = not answered. Never Aadhaar number, phone or exact address.
+ * State of domicile, category, gender and family income come from the general profile.
+ */
+export type StudentDetails = {
+  level_of_study: LevelOfStudy | null;
+  course: string | null;
+  year_of_study: number | null;
+  mode: StudyMode | null;
+  state_of_study: string | null;
+  previous_marks_pct: number | null;
+  minority: Minority | "none" | null;
+  disability_pct: number | null;
+  parent_occupation: string | null;
+  institution_type: string | null;
+  hosteller: boolean | null;
+  other_scholarship: boolean | null;
+  aadhaar_bank_linked: boolean | null;
+};
+
+export const EMPTY_STUDENT: StudentDetails = {
+  level_of_study: null, course: null, year_of_study: null, mode: null, state_of_study: null,
+  previous_marks_pct: null, minority: null, disability_pct: null, parent_occupation: null,
+  institution_type: null, hosteller: null, other_scholarship: null, aadhaar_bank_linked: null,
+};

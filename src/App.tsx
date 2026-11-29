@@ -9,6 +9,7 @@ import { useSchemeSearch } from "./hooks/useSchemeSearch";
 import { LANGUAGES } from "./constants";
 import { profileCompleteness } from "./lib/profile";
 import { readJson, writeJson } from "./lib/storage";
+import type { AnswerPatch } from "./lib/studentFields";
 import type { Scheme } from "./services/api";
 import type { Language, View } from "./types";
 import { DashboardView } from "./views/DashboardView";
@@ -24,7 +25,7 @@ function loadLanguage(): Language {
 
 export default function App() {
   const { route, navigate } = useHashRoute();
-  const { profile, updateProfile, clearProfile } = useProfile();
+  const { profile, updateProfile, student, updateStudent, clearProfile } = useProfile();
   const [language, setLanguage] = useState<Language>(loadLanguage);
   const [searchQuery, setSearchQuery] = useState("");
   const search = useSchemeSearch();
@@ -36,6 +37,11 @@ export default function App() {
   const goTo = (next: View) => navigate({ view: next });
   const selectedScheme =
     view === "scheme-detail" ? search.schemes.find((s) => s.id === route.schemeId) ?? null : null;
+
+  const answer = (patch: AnswerPatch) => {
+    if (patch.profile) updateProfile(patch.profile);
+    if (patch.student) updateStudent(patch.student);
+  };
 
   const handleSearch = () => search.search(searchQuery, profile);
 
@@ -62,7 +68,15 @@ export default function App() {
           {view === "landing" && <LandingView key="landing" onStart={() => goTo("profile")} />}
 
           {view === "profile" && (
-            <ProfileView key="profile" profile={profile} onChange={updateProfile} onClear={clearProfile} onDone={() => goTo("dashboard")} />
+            <ProfileView
+              key="profile"
+              profile={profile}
+              student={student}
+              onChange={updateProfile}
+              onAnswer={answer}
+              onClear={clearProfile}
+              onDone={() => goTo("dashboard")}
+            />
           )}
 
           {view === "dashboard" && (

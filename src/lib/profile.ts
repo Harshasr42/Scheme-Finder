@@ -1,3 +1,4 @@
+import { EMPTY_STUDENT, LEVELS_OF_STUDY, MINORITIES, STUDY_MODES, type StudentDetails } from "../../shared/studentOptions";
 import { CATEGORIES, GENDERS, STATES } from "../../shared/constants";
 import { INITIAL_PROFILE } from "../constants";
 import type { UserProfile } from "../services/api";
@@ -52,4 +53,30 @@ export function profileCompleteness(profile: UserProfile): number {
     profile.occupation.trim() !== "",
   ];
   return Math.round((answered.filter(Boolean).length / answered.length) * 100);
+}
+
+const nullOr = (v: unknown, ok: (v: unknown) => boolean) => v === null || ok(v);
+const isNum = (min: number, max: number) => (v: unknown) => typeof v === "number" && Number.isFinite(v) && v >= min && v <= max;
+const isStr = (v: unknown) => typeof v === "string" && v.length <= 60;
+const isBool = (v: unknown) => typeof v === "boolean";
+
+/** Validates stored student answers (untrusted). Anything off → no answers, never a guess. */
+export function parseStoredStudent(raw: unknown): StudentDetails {
+  if (!raw || typeof raw !== "object") return EMPTY_STUDENT;
+  // Copy only known keys; keys missing from older saves count as not answered.
+  const stored = raw as Record<string, unknown>;
+  const s = Object.fromEntries(Object.keys(EMPTY_STUDENT).map((k) => [k, stored[k] ?? null])) as Record<string, unknown>;
+  const valid =
+    nullOr(s.level_of_study, (v) => oneOf(LEVELS_OF_STUDY, v)) &&
+    nullOr(s.course, isStr) &&
+    nullOr(s.year_of_study, (v) => isNum(1, 10)(v) && Number.isInteger(v)) &&
+    nullOr(s.mode, (v) => oneOf(STUDY_MODES, v)) &&
+    nullOr(s.state_of_study, (v) => oneOf(STATES, v)) &&
+    nullOr(s.previous_marks_pct, isNum(0, 100)) &&
+    nullOr(s.minority, (v) => v === "none" || oneOf(MINORITIES, v)) &&
+    nullOr(s.disability_pct, isNum(0, 100)) &&
+    nullOr(s.parent_occupation, isStr) &&
+    nullOr(s.institution_type, isStr) &&
+    [s.hosteller, s.other_scholarship, s.aadhaar_bank_linked].every((v) => nullOr(v, isBool));
+  return valid ? (s as StudentDetails) : EMPTY_STUDENT;
 }

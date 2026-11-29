@@ -1,4 +1,6 @@
+import type { MatchProfile } from "./match.js";
 import type { UserProfile } from "./schemas.js";
+import type { StudentDetails } from "./studentOptions.js";
 
 export const NOT_PROVIDED = "not provided";
 
@@ -30,4 +32,27 @@ export function describeProfile(profile: UserProfile): Array<[label: string, val
     ["BPL card holder", yesNo(profile.isBPL)],
   ];
   return studentSaidInOccupation ? rows.filter(([label]) => label !== "Student") : rows;
+}
+
+/**
+ * What the matcher sees. Only real answers pass through: "" and "Prefer not to say" become null,
+ * so a rule that needs them gives needs_details rather than a guess.
+ */
+export function toMatchProfile(profile: UserProfile, student: StudentDetails): MatchProfile {
+  return {
+    level_of_study: student.level_of_study,
+    course: student.course,
+    mode: student.mode,
+    state_of_domicile: profile.state || null,
+    state_of_study: student.state_of_study,
+    previous_marks_pct: student.previous_marks_pct,
+    category: profile.category || null,
+    minority: student.minority,
+    gender: profile.gender && profile.gender !== "Prefer not to say" ? profile.gender : null,
+    disability_pct: student.disability_pct,
+    family_income: profile.annualIncome,
+    parent_occupation: student.parent_occupation,
+    institution_type: student.institution_type,
+    other_scholarship: student.other_scholarship,
+  };
 }
