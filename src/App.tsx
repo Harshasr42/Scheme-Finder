@@ -17,6 +17,8 @@ import { LandingView } from "./views/LandingView";
 import { ProfileView } from "./views/ProfileView";
 import { SchemeDetailView } from "./views/SchemeDetailView";
 import { SchemeNotFoundView } from "./views/SchemeNotFoundView";
+import { VerifiedSchemeView } from "./views/VerifiedSchemeView";
+import { VERIFIED_SCHEMES } from "../shared/schemes.generated";
 
 function loadLanguage(): Language {
   const saved = readJson("local", "language");
@@ -25,7 +27,7 @@ function loadLanguage(): Language {
 
 export default function App() {
   const { route, navigate } = useHashRoute();
-  const { profile, updateProfile, student, updateStudent, clearProfile } = useProfile();
+  const { profile, updateProfile, student, updateStudent, confirmations, confirm, clearProfile } = useProfile();
   const [language, setLanguage] = useState<Language>(loadLanguage);
   const [searchQuery, setSearchQuery] = useState("");
   const search = useSchemeSearch();
@@ -42,6 +44,9 @@ export default function App() {
     if (patch.profile) updateProfile(patch.profile);
     if (patch.student) updateStudent(patch.student);
   };
+
+  const verifiedRecord =
+    view === "verified-detail" ? VERIFIED_SCHEMES.find((r) => r.id === route.schemeId) ?? null : null;
 
   const handleSearch = () => search.search(searchQuery, profile);
 
@@ -106,7 +111,20 @@ export default function App() {
             />
           )}
 
-          {view === "scheme-detail" && !selectedScheme && (
+          {verifiedRecord && (
+            <VerifiedSchemeView
+              key={`verified-${verifiedRecord.id}`}
+              record={verifiedRecord}
+              answers={{ profile, student }}
+              confirmations={confirmations[verifiedRecord.id] ?? {}}
+              language={language}
+              onAnswer={answer}
+              onConfirm={(conditionId, value) => confirm(verifiedRecord.id, conditionId, value)}
+              onBack={() => goTo("dashboard")}
+            />
+          )}
+
+          {((view === "scheme-detail" && !selectedScheme) || (view === "verified-detail" && !verifiedRecord)) && (
             <SchemeNotFoundView key="scheme-not-found" onBack={() => goTo("dashboard")} />
           )}
         </AnimatePresence>

@@ -1,3 +1,5 @@
+import type { STATES } from "./constants.js";
+
 // Option lists shared by scheme records (rules), the student profile form and the matcher. No zod here,
 // so the browser can import it. These are a neutral taxonomy, not scheme facts: add a value only when a
 // verified record needs it, and keep the key stable once records use it.
@@ -52,7 +54,7 @@ export type StudentDetails = {
   course: string | null;
   year_of_study: number | null;
   mode: StudyMode | null;
-  state_of_study: string | null;
+  state_of_study: (typeof STATES)[number] | null;
   previous_marks_pct: number | null;
   minority: Minority | "none" | null;
   disability_pct: number | null;

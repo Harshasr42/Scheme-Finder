@@ -1,5 +1,6 @@
 // Deterministic eligibility for verified records. Pure and zod-free, so it runs in the browser and the API.
 // Code decides the verdict; the AI never does.
+import type { CATEGORIES, GENDERS, STATES } from "./constants.js";
 import type { SchemeRecord, SchemeRules } from "./schemeRecord.js";
 import { LEVEL_LABELS, MODE_LABELS, type LevelOfStudy, type Minority, type StudyMode } from "./studentOptions.js";
 import type { Verdict } from "./schemas.js";
@@ -9,13 +10,13 @@ export type MatchProfile = {
   level_of_study: LevelOfStudy | null;
   course: string | null;
   mode: StudyMode | null;
-  state_of_domicile: string | null;
-  state_of_study: string | null;
+  state_of_domicile: (typeof STATES)[number] | null;
+  state_of_study: (typeof STATES)[number] | null;
   previous_marks_pct: number | null;
-  category: string | null;
+  category: (typeof CATEGORIES)[number] | null;
   /** "none" = answered, not from a minority community. */
   minority: Minority | "none" | null;
-  gender: string | null;
+  gender: (typeof GENDERS)[number] | null;
   /** 0 = answered, no disability. */
   disability_pct: number | null;
   family_income: number | null;

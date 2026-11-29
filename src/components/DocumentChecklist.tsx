@@ -2,13 +2,15 @@ import { ArrowRight, CheckCircle, FileText } from "lucide-react";
 import { cn } from "../lib/cn";
 import type { SchemeLink } from "../lib/schemeLinks";
 
-export function DocumentChecklist({ documents, links }: { documents: string[]; links: SchemeLink[] }) {
+type Props = { documents: readonly string[]; links: SchemeLink[]; intro?: string };
+
+export function DocumentChecklist({ documents, links, intro = "Based on scheme criteria, you will likely need:" }: Props) {
   return (
     <section className="bg-white p-6 rounded-3xl border border-stone-100 shadow-sm">
       <h3 className="font-bold flex items-center gap-2 mb-4">
         <FileText className="w-5 h-5 text-emerald-600" /> Document Checklist
       </h3>
-      <p className="text-xs text-stone-500 mb-4">Based on scheme criteria, you will likely need:</p>
+      <p className="text-xs text-stone-500 mb-4">{intro}</p>
       <ul className="space-y-3">
         {documents.map((doc, i) => (
           <li key={i} className="flex items-center gap-3 text-sm text-stone-700">
