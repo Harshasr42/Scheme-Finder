@@ -2,7 +2,7 @@ import { AlertCircle, ArrowRight, Loader2 } from "lucide-react";
 import { describeProfile, missingProfileFields, NOT_PROVIDED } from "../../shared/profile";
 import type { EligibilityCheck } from "../hooks/useEligibility";
 import { cn } from "../lib/cn";
-import { VERDICT_UI } from "../lib/verdict";
+import { VERDICT_UI, verdictLabel } from "../lib/verdict";
 import type { UserProfile } from "../services/api";
 import { ErrorNotice } from "./ErrorNotice";
 
@@ -88,8 +88,10 @@ export function EligibilityPanel({ check, profile, onRetry, onEditProfile }: Pro
   );
 }
 
+// This panel only shows AI-only results, which are always unverified.
 function VerdictHeading({ verdict }: { verdict: keyof typeof VERDICT_UI }) {
-  const { label, badge, Icon } = VERDICT_UI[verdict];
+  const { badge, Icon } = VERDICT_UI[verdict];
+  const label = verdictLabel(verdict, false);
   return (
     <div className="flex items-center gap-3">
       <div className={cn("w-12 h-12 rounded-full flex items-center justify-center shrink-0", badge)}>

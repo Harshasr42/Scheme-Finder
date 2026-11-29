@@ -65,11 +65,12 @@ If a criterion depends on a profile value that is "${NOT_PROVIDED}", say so plai
 income") and list it in missingRequirements as something you still need to confirm.
 
 Verdict, exactly one of:
-- "likely_eligible": every criterion that can be judged from the profile is met. Criteria the profile cannot cover
-  (e.g. land ownership, documents, family details) do NOT change the verdict; list them in missingRequirements.
-- "needs_details": a criterion depends on a profile field whose value is "${NOT_PROVIDED}".
+- "likely_eligible": every criterion is confirmed as met by the profile, and nothing is left to verify.
+- "needs_details": any criterion the profile cannot confirm, either because it depends on a profile value that is
+  "${NOT_PROVIDED}" or because the profile doesn't cover it (e.g. land ownership, documents). List each one in
+  missingRequirements.
 - "likely_not_eligible": a provided profile value clearly fails a criterion.
-If any profile value is "${NOT_PROVIDED}", never answer "likely_not_eligible"; use "needs_details" instead.
+If any profile value is "${NOT_PROVIDED}", answer "needs_details".
 
 Return a JSON object with the following structure:
 {

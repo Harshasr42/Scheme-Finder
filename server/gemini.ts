@@ -141,10 +141,14 @@ export async function analyzeEligibility(profile: UserProfile, scheme: Scheme, l
   return enforceVerdict(EligibilityResultSchema.parse(extractJson(response.text ?? "")), profile);
 }
 
-/** Rule: if any profile field is "not provided", the verdict may never be likely_not_eligible. */
+/**
+ * AI-only results are unverified, so code overrides the model:
+ * - any profile field "not provided" → needs_details (never eligible or not eligible);
+ * - likely_eligible with anything left to verify (missingRequirements) → needs_details.
+ */
 export function enforceVerdict(result: EligibilityResult, profile: UserProfile): EligibilityResult {
-  if (result.verdict === "likely_not_eligible" && missingProfileFields(profile).length > 0) {
-    return { ...result, verdict: "needs_details" };
-  }
-  return result;
+  const unconfirmed =
+    missingProfileFields(profile).length > 0 ||
+    (result.verdict === "likely_eligible" && result.missingRequirements.length > 0);
+  return unconfirmed ? { ...result, verdict: "needs_details" } : result;
 }
