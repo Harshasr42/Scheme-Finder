@@ -27,6 +27,15 @@ function upstreamStatus(error: unknown): number | undefined {
   return typeof status === "number" ? status : undefined;
 }
 
+/** Logs status + message of a failed request (visible in the `npm start` terminal and Vercel logs). Never logs the key. */
+function logError(route: string, error: unknown): void {
+  const key = process.env.GEMINI_API_KEY;
+  let message = error instanceof Error ? error.message : String(error);
+  if (key) message = message.split(key).join("[REDACTED]");
+  message = message.replace(/AIza[0-9A-Za-z_-]{20,}/g, "[REDACTED]");
+  console.error(`[api:${route}] model=${process.env.GEMINI_MODEL || "default"} status=${upstreamStatus(error) ?? "n/a"} ${message}`);
+}
+
 /**
  * Shared POST pipeline for /api/* handlers: method check → rate limit → body size → JSON → zod → run → JSON response.
  * Every failure maps to a typed ApiResult error; nothing is swallowed.
@@ -63,7 +72,7 @@ export async function handleJsonPost<S extends z.ZodType, T>(
     const body: ApiResult<T> = { ok: true, data: await options.run(parsed.data) };
     return Response.json(body);
   } catch (error) {
-    console.error(`[api:${options.route}]`, error);
+    logError(options.route, error);
     if (error instanceof ConfigError) return fail("CONFIG_ERROR", "The server is not configured. Please contact the site owner.");
     if (upstreamStatus(error) === 429) return fail("UPSTREAM_ERROR", "The AI service is busy right now. Please try again in a minute.");
     return fail("UPSTREAM_ERROR", "The AI service couldn't complete this request. Please try again.");
