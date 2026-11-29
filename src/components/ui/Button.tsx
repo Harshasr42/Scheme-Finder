@@ -21,7 +21,8 @@ const SIZES: Record<Size, string> = {
 export function buttonStyles(variant: Variant = "primary", size: Size = "md", className?: string) {
   return cn(
     "inline-flex items-center justify-center rounded-control font-semibold transition-colors",
-    "disabled:opacity-50 disabled:pointer-events-none [&_svg]:size-[1.1em] [&_svg]:shrink-0",
+    "disabled:cursor-not-allowed disabled:border disabled:border-line disabled:bg-surface-sunk disabled:text-ink-faint disabled:shadow-none",
+    "[&_svg]:size-[1.1em] [&_svg]:shrink-0",
     VARIANTS[variant],
     SIZES[size],
     className,
