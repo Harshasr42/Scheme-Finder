@@ -80,3 +80,15 @@ export function parseStoredStudent(raw: unknown): StudentDetails {
     [s.hosteller, s.other_scholarship, s.aadhaar_bank_linked].every((v) => nullOr(v, isBool));
   return valid ? (s as StudentDetails) : EMPTY_STUDENT;
 }
+
+/** Validates stored per-scheme confirmations: { [schemeId]: { [conditionId]: boolean } }. Bad entries are dropped. */
+export function parseStoredConfirmations(raw: unknown): Record<string, Record<string, boolean>> {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+  const out: Record<string, Record<string, boolean>> = {};
+  for (const [schemeId, answers] of Object.entries(raw)) {
+    if (!/^[a-z0-9-]{1,80}$/.test(schemeId) || !answers || typeof answers !== "object") continue;
+    const kept = Object.entries(answers).filter(([id, v]) => /^[a-z0-9_]{1,80}$/.test(id) && typeof v === "boolean");
+    if (kept.length) out[schemeId] = Object.fromEntries(kept) as Record<string, boolean>;
+  }
+  return out;
+}
