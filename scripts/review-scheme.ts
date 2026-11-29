@@ -5,7 +5,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { numbersIn } from "../server/factCheck";
-import { SchemeRecordSchema, unknownFields, type SchemeRecord } from "../shared/schemeRecord";
+import { unknownFields } from "../shared/recordFields";
+import { SchemeRecordSchema, type SchemeRecord } from "../shared/schemeRecord";
 import { normalise as norm, SCHEMES_DIR, sourcePath } from "./schemeData";
 
 const id = process.argv[2];

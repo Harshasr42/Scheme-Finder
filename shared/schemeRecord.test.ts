@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { SchemeRecordSchema, unknownFields } from "./schemeRecord";
+import { unknownFields } from "./recordFields";
+import { SchemeRecordSchema } from "./schemeRecord";
 import { fixture } from "./testFixtures";
 
 const parse = (overrides: Record<string, unknown>) => SchemeRecordSchema.safeParse({ ...fixture, ...overrides });

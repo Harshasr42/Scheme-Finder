@@ -81,11 +81,3 @@ export const SchemeRecordSchema = z
 
 export type SchemeRecord = z.infer<typeof SchemeRecordSchema>;
 export type SchemeRules = SchemeRecord["rules"];
-
-/** Top-level fields the source didn't give (null or empty): shown as "not stated in the source". */
-export function unknownFields(record: SchemeRecord): string[] {
-  return Object.entries(record)
-    .filter(([k, v]) => v === null || (Array.isArray(v) && v.length === 0 && k !== "keywords"))
-    .map(([k]) => k)
-    .filter((k) => !(k === "state" && record.level === "central")); // central schemes have no state by design
-}
