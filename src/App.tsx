@@ -18,7 +18,9 @@ import { ProfileView } from "./views/ProfileView";
 import { SchemeDetailView } from "./views/SchemeDetailView";
 import { SchemeNotFoundView } from "./views/SchemeNotFoundView";
 import { VerifiedSchemeView } from "./views/VerifiedSchemeView";
+import { toMatchProfile } from "../shared/profile";
 import { VERIFIED_SCHEMES } from "../shared/schemes.generated";
+import { searchVerified } from "../shared/verifiedSearch";
 
 function loadLanguage(): Language {
   const saved = readJson("local", "language");
@@ -30,6 +32,7 @@ export default function App() {
   const { profile, updateProfile, student, updateStudent, confirmations, confirm, clearProfile } = useProfile();
   const [language, setLanguage] = useState<Language>(loadLanguage);
   const [searchQuery, setSearchQuery] = useState("");
+  const [submittedQuery, setSubmittedQuery] = useState("");
   const search = useSchemeSearch();
   const eligibility = useEligibility();
 
@@ -48,12 +51,20 @@ export default function App() {
   const verifiedRecord =
     view === "verified-detail" ? VERIFIED_SCHEMES.find((r) => r.id === route.schemeId) ?? null : null;
 
-  const handleSearch = () => search.search(searchQuery, profile);
+  // Verified records come first. The AI search runs only when no verified record matches.
+  const matchProfile = toMatchProfile(profile, student);
+  const findVerified = (query: string) => searchVerified(VERIFIED_SCHEMES, query, matchProfile, confirmations);
+  const verifiedHits = findVerified(submittedQuery);
+
+  const handleSearch = () => {
+    setSubmittedQuery(searchQuery);
+    if (findVerified(searchQuery).length === 0) search.search(searchQuery, profile);
+  };
 
   // First visit to the dashboard runs a search. Empty results or an error don't re-trigger it
   // (that looped expensive calls); the user retries with Search / Try again.
   useEffect(() => {
-    if (view === "dashboard" && !search.hasSearched) handleSearch();
+    if (view === "dashboard" && !search.hasSearched && verifiedHits.length === 0) handleSearch();
   }, [view, search.hasSearched]);
 
   // Analyze whenever a scheme page is shown (click, Back/Forward) or the language changes,
@@ -93,6 +104,8 @@ export default function App() {
               search={search}
               onSearch={handleSearch}
               onSelectScheme={handleSelectScheme}
+              verified={verifiedHits}
+              onSelectVerified={(id) => navigate({ view: "verified-detail", schemeId: id })}
               onEditProfile={() => goTo("profile")}
             />
           )}

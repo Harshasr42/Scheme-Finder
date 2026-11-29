@@ -1,6 +1,11 @@
 import { motion } from "motion/react";
-import { ChevronRight, HelpCircle, Loader2, Search, User } from "lucide-react";
+import { ChevronRight, HelpCircle, Loader2, Search, ShieldCheck, User } from "lucide-react";
+import type { VerifiedHit } from "../../shared/verifiedSearch";
+import { formatDate } from "../lib/dates";
+import { VERDICT_UI } from "../lib/verdict";
+import { cn } from "../lib/cn";
 import { ErrorNotice } from "../components/ErrorNotice";
+import { NotVerifiedNotice } from "../components/NotVerifiedNotice";
 import { OutdatedNotice } from "../components/OutdatedNotice";
 import { SearchProgress } from "../components/SearchProgress";
 import type { SchemeSearch } from "../hooks/useSchemeSearch";
@@ -13,10 +18,13 @@ type Props = {
   search: SchemeSearch;
   onSearch: () => void;
   onSelectScheme: (scheme: Scheme) => void;
+  /** Verified records matching the last search. When any match, AI results aren't shown. */
+  verified: VerifiedHit[];
+  onSelectVerified: (id: string) => void;
   onEditProfile: () => void;
 };
 
-export function DashboardView({ completeness, query, onQueryChange, search, onSearch, onSelectScheme, onEditProfile }: Props) {
+export function DashboardView({ completeness, query, onQueryChange, search, onSearch, onSelectScheme, verified, onSelectVerified, onEditProfile }: Props) {
   const { schemes, isLoading, error, grounded } = search;
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-6">
@@ -65,8 +73,13 @@ export function DashboardView({ completeness, query, onQueryChange, search, onSe
         </button>
       </div>
 
+      {verified.length > 0 ? (
+        <VerifiedResults hits={verified} onSelect={onSelectVerified} />
+      ) : (
+        <>
       {isLoading && <SearchProgress />}
 
+      {!isLoading && !error && schemes.length > 0 && <NotVerifiedNotice />}
       {!isLoading && !error && schemes.length > 0 && !grounded && <OutdatedNotice />}
 
       <div className="grid grid-cols-1 gap-4">
@@ -99,6 +112,7 @@ export function DashboardView({ completeness, query, onQueryChange, search, onSe
               </div>
               <p className="text-stone-600 line-clamp-2 text-sm mb-4">{scheme.description}</p>
               <div className="flex flex-wrap gap-2">
+                <span className="text-xs bg-amber-50 text-amber-800 border border-amber-200 px-3 py-1 rounded-full">Not verified</span>
                 <span className="text-xs bg-stone-100 text-stone-600 px-3 py-1 rounded-full">{scheme.level}</span>
                 <span className="text-xs bg-stone-100 text-stone-600 px-3 py-1 rounded-full">{scheme.category}</span>
               </div>
@@ -112,6 +126,41 @@ export function DashboardView({ completeness, query, onQueryChange, search, onSe
           </div>
         )}
       </div>
+        </>
+      )}
     </motion.div>
+  );
+}
+
+function VerifiedResults({ hits, onSelect }: { hits: VerifiedHit[]; onSelect: (id: string) => void }) {
+  return (
+    <section aria-labelledby="verified-results" className="space-y-3">
+      <h2 id="verified-results" className="text-sm font-bold text-stone-600 flex items-center gap-2">
+        <ShieldCheck className="w-4 h-4 text-emerald-600" aria-hidden /> Verified schemes, checked against official sources
+      </h2>
+      <ul className="grid grid-cols-1 gap-4">
+        {hits.map(({ record, verdict }) => (
+          <li key={record.id}>
+            <button
+              type="button"
+              onClick={() => onSelect(record.id)}
+              className="w-full text-left bg-white p-6 rounded-2xl border border-stone-100 hover:border-emerald-200 hover:shadow-md transition-all group"
+            >
+              <div className="flex justify-between items-start gap-3 mb-2">
+                <h3 className="text-xl font-bold group-hover:text-emerald-700 transition-colors">{record.name}</h3>
+                <ChevronRight className="text-stone-300 group-hover:text-emerald-500 shrink-0" aria-hidden />
+              </div>
+              <div className="flex flex-wrap gap-2 text-xs">
+                <span className={cn("px-3 py-1 rounded-full font-medium", VERDICT_UI[verdict].badge)}>{VERDICT_UI[verdict].label}</span>
+                <span className="bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1 rounded-full">
+                  Source: {record.portal === "other" ? "official page" : record.portal}, verified {formatDate(record.last_verified)}
+                </span>
+                <span className="bg-stone-100 text-stone-600 px-3 py-1 rounded-full">{record.level === "central" ? "Central" : record.state}</span>
+              </div>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

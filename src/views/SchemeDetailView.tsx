@@ -3,6 +3,7 @@ import { ArrowRight, CheckCircle, HelpCircle, Info } from "lucide-react";
 import { DocumentChecklist } from "../components/DocumentChecklist";
 import { EligibilityPanel } from "../components/EligibilityPanel";
 import { OutdatedNotice } from "../components/OutdatedNotice";
+import { NotVerifiedNotice } from "../components/NotVerifiedNotice";
 import type { EligibilityCheck } from "../hooks/useEligibility";
 import { schemeLinks } from "../lib/schemeLinks";
 import type { Scheme, UserProfile } from "../services/api";
@@ -28,6 +29,7 @@ export function SchemeDetailView({ scheme, grounded, profile, language, check, o
         <ArrowRight className="w-4 h-4 rotate-180" /> Back to Dashboard
       </button>
 
+      <NotVerifiedNotice />
       {!grounded && <OutdatedNotice />}
 
       <div className="bg-white rounded-3xl p-8 shadow-sm border border-stone-100">
