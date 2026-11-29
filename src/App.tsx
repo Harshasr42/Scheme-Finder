@@ -48,6 +48,24 @@ function ErrorNotice({ title, message, onRetry }: { title: string; message: stri
   );
 }
 
+const MYSCHEME_SEARCH_URL = "https://www.myscheme.gov.in/search";
+
+/** Model links are shown only if the server kept them (http(s), and .gov.in/.nic.in when ungrounded). */
+function schemeLink(scheme: Scheme) {
+  return scheme.officialLink
+    ? { href: scheme.officialLink, label: "Official Portal", applyLabel: "Apply on Official Portal" }
+    : { href: MYSCHEME_SEARCH_URL, label: "Search on myscheme.gov.in", applyLabel: "Search on myscheme.gov.in" };
+}
+
+function OutdatedNotice() {
+  return (
+    <div role="status" className="bg-amber-50 border border-amber-200 text-amber-900 p-4 rounded-2xl flex items-start gap-3 text-sm">
+      <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+      <p>These results may be outdated. Please verify on the official government website before applying.</p>
+    </div>
+  );
+}
+
 export default function App() {
   const [view, setView] = useState<"landing" | "profile" | "dashboard" | "scheme-detail">("landing");
   const [profile, setProfile] = useState<UserProfile>(INITIAL_PROFILE);
@@ -59,6 +77,7 @@ export default function App() {
   const [isLoading, setIsLoading] = useState(false);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [searchError, setSearchError] = useState<string | null>(null);
+  const [resultsGrounded, setResultsGrounded] = useState(true);
   const [analysisError, setAnalysisError] = useState<string | null>(null);
 
   // Initial search on dashboard load
@@ -74,6 +93,7 @@ export default function App() {
     const result = await searchSchemes({ query: searchQuery || "Top welfare schemes", profile });
     if (result.ok) {
       setSchemes(result.data.schemes);
+      setResultsGrounded(result.data.grounded);
     } else {
       setSchemes([]);
       setSearchError(result.error.message);
@@ -401,6 +421,8 @@ export default function App() {
                 </button>
               </div>
 
+              {!isLoading && !searchError && schemes.length > 0 && !resultsGrounded && <OutdatedNotice />}
+
               <div className="grid grid-cols-1 gap-4">
                 {isLoading ? (
                   Array.from({ length: 3 }).map((_, i) => (
@@ -462,6 +484,8 @@ export default function App() {
                 <ArrowRight className="w-4 h-4 rotate-180" /> Back to Dashboard
               </button>
 
+              {!resultsGrounded && <OutdatedNotice />}
+
               <div className="bg-white rounded-3xl p-8 shadow-sm border border-stone-100">
                 <div className="mb-8">
                   <div className="flex justify-between items-start">
@@ -471,16 +495,14 @@ export default function App() {
                       </span>
                       <h1 className="text-3xl font-display font-bold mb-4">{selectedScheme.name}</h1>
                     </div>
-                    {selectedScheme.officialLink && (
-                      <a 
-                        href={selectedScheme.officialLink} 
-                        target="_blank" 
-                        rel="noopener noreferrer"
-                        className="text-emerald-600 hover:underline text-sm flex items-center gap-1"
-                      >
-                        Official Portal <ArrowRight className="w-3 h-3" />
-                      </a>
-                    )}
+                    <a
+                      href={schemeLink(selectedScheme).href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-emerald-600 hover:underline text-sm flex items-center gap-1 shrink-0"
+                    >
+                      {schemeLink(selectedScheme).label} <ArrowRight className="w-3 h-3" />
+                    </a>
                   </div>
                   <p className="text-stone-600 text-lg leading-relaxed">{selectedScheme.description}</p>
                 </div>
@@ -613,16 +635,14 @@ export default function App() {
                             </li>
                           ))}
                         </ul>
-                        {selectedScheme.officialLink && (
-                          <a 
-                            href={selectedScheme.officialLink}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="w-full mt-6 bg-emerald-600 text-white py-3 rounded-xl font-bold hover:bg-emerald-700 transition-all flex items-center justify-center gap-2"
-                          >
-                            Apply on Official Portal <ArrowRight className="w-4 h-4" />
-                          </a>
-                        )}
+                        <a
+                          href={schemeLink(selectedScheme).href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="w-full mt-6 bg-emerald-600 text-white py-3 rounded-xl font-bold hover:bg-emerald-700 transition-all flex items-center justify-center gap-2"
+                        >
+                          {schemeLink(selectedScheme).applyLabel} <ArrowRight className="w-4 h-4" />
+                        </a>
                       </section>
                     )}
                   </div>
