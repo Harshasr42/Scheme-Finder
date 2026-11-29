@@ -3,6 +3,7 @@ import { AlertCircle, ArrowRight, CheckCircle, Flag, HelpCircle, Languages, Load
 import { matchScheme, type Confirmations, type Reason, type RuleStatus } from "../../shared/match";
 import { toMatchProfile } from "../../shared/profile";
 import { unknownFields, type SchemeRecord } from "../../shared/schemeRecord";
+import { Disclaimer } from "../components/Disclaimer";
 import { DocumentChecklist } from "../components/DocumentChecklist";
 import { ErrorNotice } from "../components/ErrorNotice";
 import { MissingDetails } from "../components/MissingDetails";
@@ -75,6 +76,7 @@ export function VerifiedSchemeView({ record, answers, confirmations, language, o
           <h1 className="text-3xl font-display font-bold">{record.name}</h1>
           {record.ministry_or_department && <p className="text-stone-600">{record.ministry_or_department}</p>}
           <SourceBadge record={record} />
+          <Disclaimer />
           <DeadlineBadge record={record} />
         </header>
 

@@ -1,4 +1,5 @@
 import { LayoutDashboard } from "lucide-react";
+import { Disclaimer } from "./Disclaimer";
 
 export function Footer() {
   return (
@@ -10,7 +11,8 @@ export function Footer() {
           </div>
           <span className="font-display font-bold text-lg">YojanaSetu</span>
         </div>
-        <p className="text-stone-500 text-sm mb-6">Bridging the gap between government policies and citizens through AI.</p>
+        <p className="text-stone-500 text-sm mb-2">Bridging the gap between government policies and citizens through AI.</p>
+        <Disclaimer className="mb-6" />
         <div className="flex justify-center gap-8 text-stone-400 text-xs uppercase tracking-widest font-bold">
           <a href="#" className="hover:text-emerald-600">Schemes</a>
           <a href="#" className="hover:text-emerald-600">About</a>
