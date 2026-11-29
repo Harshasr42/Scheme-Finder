@@ -24,6 +24,20 @@ export const COURSE_TYPES: readonly string[] = [];
 export const PARENT_OCCUPATIONS: readonly string[] = [];
 export const INSTITUTION_TYPES: readonly string[] = [];
 
+export const LEVEL_LABELS: Record<LevelOfStudy, string> = {
+  class_1_5: "Class 1–5",
+  class_6_8: "Class 6–8",
+  class_9_10: "Class 9–10",
+  class_11_12: "Class 11–12",
+  iti: "ITI",
+  diploma: "Diploma / Polytechnic",
+  ug: "Undergraduate (UG)",
+  pg: "Postgraduate (PG)",
+  mphil_phd: "M.Phil / PhD",
+};
+
+export const MODE_LABELS: Record<StudyMode, string> = { regular: "Regular", distance: "Distance / correspondence" };
+
 export type LevelOfStudy = (typeof LEVELS_OF_STUDY)[number];
 export type StudyMode = (typeof STUDY_MODES)[number];
 export type Minority = (typeof MINORITIES)[number];
