@@ -25,8 +25,16 @@ curl -s -X POST http://localhost:3000/api/search -H "content-type: application/j
 - [ ] For a scheme with a `.gov.in` link, the header and bottom buttons show **Department website (unverified)** *and* **Search on myscheme.gov.in**. The words "Official Portal" never appear.
 - [ ] For a scheme with an empty link, both the header link and the bottom button say **Search on myscheme.gov.in** and open `https://www.myscheme.gov.in/search`.
 
+## Eligibility verdicts (any path)
+The API returns `verdict`: `likely_eligible` | `needs_details` | `likely_not_eligible`. There is no `isEligible` and no `confidenceScore`.
+- [ ] **Likely Eligible** (green): complete profile that meets the criteria, e.g. a 45-year-old farmer in Karnataka with ₹90,000 income opening PM-KISAN. Things the profile can't cover (land ownership) appear under "Needs Verification" and don't change the verdict.
+- [ ] **Need More Details** (amber): leave Income and Occupation blank and open PM-KISAN. The panel lists the missing fields ("Annual income", "Occupation"), and **Complete your profile** opens the profile screen.
+- [ ] **Likely Not Eligible** (red): a complete profile that clearly fails, e.g. occupation "Retired government employee", Farmer off, for PM-KISAN. The words "Not Eligible" never appear on their own.
+- [ ] **The rule**: the same failing profile with Income left blank must show **Need More Details**, never Likely Not Eligible. The server enforces this even if the model disagrees.
+- [ ] The Document Checklist shows for Likely Eligible and Need More Details, and is hidden for Likely Not Eligible.
+
 ## Eligibility wording (any path)
-- [ ] The verdict shows only **Likely Eligible** or **Not Eligible**, with no "% match" figure.
+- [ ] No "% match" or confidence figure anywhere.
 - [ ] The reasoning, simplified explanation and "Needs Verification" items address you as "you" and never say "the user".
 - [ ] Leave Age, Income and Occupation blank and open a scheme. "Based on your details" shows them as *not provided*, and the reasoning says things like "You haven't provided…" instead of treating them as 0.
 - [ ] Run the same search again: the response comes from the browser cache (no new terminal line). In a new tab it calls the API again, because ungrounded results are not stored in the 24h server cache.
