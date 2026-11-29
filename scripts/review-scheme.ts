@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { numbersIn } from "../server/factCheck";
 import { SchemeRecordSchema, unknownFields, type SchemeRecord } from "../shared/schemeRecord";
-import { SCHEMES_DIR, sourcePath } from "./schemeData";
+import { normalise as norm, SCHEMES_DIR, sourcePath } from "./schemeData";
 
 const id = process.argv[2];
 if (!id || !/^[a-z0-9-]+$/.test(id)) {
@@ -32,7 +32,6 @@ const record = (parsed.success ? parsed.data : raw) as SchemeRecord;
 
 const source = existsSync(sourcePath(id)) ? readFileSync(sourcePath(id), "utf8") : "";
 const lines = source.split(/\r?\n/);
-const norm = (t: string) => t.toLowerCase().replace(/\s+/g, " ").trim();
 const normSource = norm(source);
 
 /** 1-based line numbers of the source where `text` appears (whitespace and case ignored). */

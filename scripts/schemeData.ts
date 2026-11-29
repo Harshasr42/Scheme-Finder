@@ -30,8 +30,15 @@ export function loadRecords(): LoadResult {
     }
     const record = parsed.data;
     if (file !== `${record.id}.json`) errors.push(`${file}: file name must be ${record.id}.json`);
-    if (record.review_status === "approved" && !existsSync(sourcePath(record.id))) {
-      errors.push(`${file}: approved, but data/sources/${record.id}.txt (the source text it was checked against) is missing`);
+    if (record.review_status === "approved") {
+      if (!existsSync(sourcePath(record.id))) {
+        errors.push(`${file}: approved, but data/sources/${record.id}.txt (the source text it was checked against) is missing`);
+      } else {
+        const source = normalise(readFileSync(sourcePath(record.id), "utf8"));
+        for (const quote of ruleQuotes(record)) {
+          if (!source.includes(normalise(quote))) errors.push(`${file}: approved, but this rule quote isn't in the source text: "${quote}"`);
+        }
+      }
     }
     records.push(record);
   }
@@ -39,6 +46,12 @@ export function loadRecords(): LoadResult {
 }
 
 export const sourcePath = (id: string) => join(SOURCES_DIR, `${id}.txt`);
+
+/** Case and whitespace don't matter when matching quotes against source text. */
+export const normalise = (text: string) => text.toLowerCase().replace(/\s+/g, " ").trim();
+
+const ruleQuotes = (record: SchemeRecord): string[] =>
+  Object.values(record.rules).flatMap((rule) => (Array.isArray(rule) ? rule : [rule]).map((r) => r.source_quote));
 
 /** The shipped module: approved records only, sorted by id. A .ts module so both Vite and Vercel's Node runtime can import it. */
 export function renderGenerated(records: SchemeRecord[]): string {
