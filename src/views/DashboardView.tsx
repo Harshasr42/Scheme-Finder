@@ -2,6 +2,7 @@ import { motion } from "motion/react";
 import { ChevronRight, HelpCircle, Loader2, Search, User } from "lucide-react";
 import { ErrorNotice } from "../components/ErrorNotice";
 import { OutdatedNotice } from "../components/OutdatedNotice";
+import { SearchProgress } from "../components/SearchProgress";
 import type { SchemeSearch } from "../hooks/useSchemeSearch";
 import type { Scheme } from "../services/api";
 
@@ -60,16 +61,18 @@ export function DashboardView({ completeness, query, onQueryChange, search, onSe
           className="bg-emerald-600 text-white px-8 py-4 rounded-2xl font-bold hover:bg-emerald-700 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
         >
           {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Search className="w-5 h-5" />}
-          Search
+          {isLoading ? "Searching…" : "Search"}
         </button>
       </div>
+
+      {isLoading && <SearchProgress />}
 
       {!isLoading && !error && schemes.length > 0 && !grounded && <OutdatedNotice />}
 
       <div className="grid grid-cols-1 gap-4">
         {isLoading ? (
           Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="bg-white p-6 rounded-2xl border border-stone-100 animate-pulse">
+            <div key={i} aria-hidden className="bg-white p-6 rounded-2xl border border-stone-100 animate-pulse">
               <div className="h-6 w-1/3 bg-stone-100 rounded mb-4" />
               <div className="h-4 w-2/3 bg-stone-50 rounded mb-2" />
               <div className="h-4 w-1/2 bg-stone-50 rounded" />
