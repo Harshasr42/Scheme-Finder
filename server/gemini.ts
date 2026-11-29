@@ -125,13 +125,12 @@ export async function analyzeEligibility(profile: UserProfile, scheme: Scheme, l
         type: Type.OBJECT,
         properties: {
           isEligible: { type: Type.BOOLEAN },
-          confidenceScore: { type: Type.NUMBER },
           reasoning: { type: Type.STRING },
           simplifiedExplanation: { type: Type.STRING },
           missingRequirements: stringArray,
           documentChecklist: stringArray,
         },
-        required: ["isEligible", "confidenceScore", "reasoning", "simplifiedExplanation", "missingRequirements", "documentChecklist"],
+        required: ["isEligible", "reasoning", "simplifiedExplanation", "missingRequirements", "documentChecklist"],
       },
     },
   });

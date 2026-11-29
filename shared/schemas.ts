@@ -32,7 +32,6 @@ export const SchemeSchema = z.object({
 
 export const EligibilityResultSchema = z.object({
   isEligible: z.boolean(),
-  confidenceScore: z.number().transform((n) => Math.min(100, Math.max(0, Math.round(n)))),
   reasoning: z.string(),
   simplifiedExplanation: z.string(),
   missingRequirements: z.array(z.string()),

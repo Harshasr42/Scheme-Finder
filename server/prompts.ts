@@ -67,7 +67,6 @@ income") and list it in missingRequirements as something you still need to confi
 Return a JSON object with the following structure:
 {
   "isEligible": boolean,
-  "confidenceScore": number (0-100),
   "reasoning": "A concise explanation in English of why you are or aren't eligible, written to you.",
   "simplifiedExplanation": "A very simple, clear explanation in ${language} for someone with low digital literacy. Focus on 'What is this?' and 'Can I get it?'.",
   "missingRequirements": ["Each criterion you clearly don't meet or still need to verify, written to you (e.g. 'You need an income certificate...')"],
