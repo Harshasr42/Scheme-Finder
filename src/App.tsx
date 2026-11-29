@@ -20,7 +20,7 @@ import {
   Briefcase,
   GraduationCap
 } from "lucide-react";
-import { UserProfile, Scheme, EligibilityResult, searchSchemes, analyzeEligibility } from "./services/geminiService";
+import { type UserProfile, type Scheme, type EligibilityResult, searchSchemes, analyzeEligibility } from "./services/api";
 import { STATES, CATEGORIES, INITIAL_PROFILE, LANGUAGES } from "./constants";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
@@ -29,16 +29,36 @@ function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
+type Language = (typeof LANGUAGES)[number];
+
+function ErrorNotice({ title, message, onRetry }: { title: string; message: string; onRetry: () => void }) {
+  return (
+    <div role="alert" className="bg-red-50 border border-red-200 p-6 rounded-2xl text-center">
+      <AlertCircle className="w-8 h-8 text-red-500 mx-auto mb-3" />
+      <h3 className="font-bold text-red-900 mb-1">{title}</h3>
+      <p className="text-sm text-red-700 mb-4">{message}</p>
+      <button
+        onClick={onRetry}
+        className="bg-white border border-red-200 text-red-700 px-4 py-2 rounded-xl text-sm font-bold hover:bg-red-100 transition-colors"
+      >
+        Try again
+      </button>
+    </div>
+  );
+}
+
 export default function App() {
   const [view, setView] = useState<"landing" | "profile" | "dashboard" | "scheme-detail">("landing");
   const [profile, setProfile] = useState<UserProfile>(INITIAL_PROFILE);
-  const [language, setLanguage] = useState("English");
+  const [language, setLanguage] = useState<Language>("English");
   const [searchQuery, setSearchQuery] = useState("");
   const [schemes, setSchemes] = useState<Scheme[]>([]);
   const [selectedScheme, setSelectedScheme] = useState<Scheme | null>(null);
   const [eligibility, setEligibility] = useState<EligibilityResult | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [searchError, setSearchError] = useState<string | null>(null);
+  const [analysisError, setAnalysisError] = useState<string | null>(null);
 
   // Initial search on dashboard load
   useEffect(() => {
@@ -49,8 +69,14 @@ export default function App() {
 
   const handleSearch = async () => {
     setIsLoading(true);
-    const results = await searchSchemes(searchQuery || "Top welfare schemes", profile);
-    setSchemes(results);
+    setSearchError(null);
+    const result = await searchSchemes({ query: searchQuery || "Top welfare schemes", profile });
+    if (result.ok) {
+      setSchemes(result.data);
+    } else {
+      setSchemes([]);
+      setSearchError(result.error.message);
+    }
     setIsLoading(false);
   };
 
@@ -58,8 +84,14 @@ export default function App() {
     setSelectedScheme(scheme);
     setView("scheme-detail");
     setIsAnalyzing(true);
-    const result = await analyzeEligibility(profile, scheme, language);
-    setEligibility(result);
+    setEligibility(null);
+    setAnalysisError(null);
+    const result = await analyzeEligibility({ profile, scheme, language });
+    if (result.ok) {
+      setEligibility(result.data);
+    } else {
+      setAnalysisError(result.error.message);
+    }
     setIsAnalyzing(false);
   };
 
@@ -83,7 +115,7 @@ export default function App() {
         <div className="flex items-center gap-4">
           <select 
             value={language}
-            onChange={(e) => setLanguage(e.target.value)}
+            onChange={(e) => setLanguage(e.target.value as Language)}
             className="text-xs bg-stone-100 border-none rounded-lg px-2 py-1 outline-none"
           >
             {LANGUAGES.map(l => <option key={l} value={l}>{l}</option>)}
@@ -200,7 +232,7 @@ export default function App() {
                     </span>
                     <input 
                       type="number" 
-                      value={profile.age}
+                      value={profile.age ?? ""}
                       onChange={(e) => updateProfile({ age: parseInt(e.target.value) })}
                       className="mt-1 block w-full rounded-xl border-stone-200 bg-stone-50 px-4 py-2 focus:border-emerald-500 focus:ring-emerald-500"
                     />
@@ -212,7 +244,7 @@ export default function App() {
                     </span>
                     <select 
                       value={profile.state}
-                      onChange={(e) => updateProfile({ state: e.target.value })}
+                      onChange={(e) => updateProfile({ state: e.target.value as UserProfile["state"] })}
                       className="mt-1 block w-full rounded-xl border-stone-200 bg-stone-50 px-4 py-2"
                     >
                       {STATES.map(s => <option key={s} value={s}>{s}</option>)}
@@ -225,7 +257,7 @@ export default function App() {
                     </span>
                     <input 
                       type="number" 
-                      value={profile.annualIncome}
+                      value={profile.annualIncome ?? ""}
                       onChange={(e) => updateProfile({ annualIncome: parseInt(e.target.value) })}
                       className="mt-1 block w-full rounded-xl border-stone-200 bg-stone-50 px-4 py-2"
                     />
@@ -239,7 +271,7 @@ export default function App() {
                     </span>
                     <select 
                       value={profile.category}
-                      onChange={(e) => updateProfile({ category: e.target.value })}
+                      onChange={(e) => updateProfile({ category: e.target.value as UserProfile["category"] })}
                       className="mt-1 block w-full rounded-xl border-stone-200 bg-stone-50 px-4 py-2"
                     >
                       {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
@@ -361,6 +393,8 @@ export default function App() {
                       <div className="h-4 w-1/2 bg-stone-50 rounded" />
                     </div>
                   ))
+                ) : searchError ? (
+                  <ErrorNotice title="Couldn't load schemes" message={searchError} onRetry={handleSearch} />
                 ) : schemes.length > 0 ? (
                   schemes.map((scheme) => (
                     <motion.div
@@ -447,7 +481,7 @@ export default function App() {
                         </div>
                       ) : (
                         <p className="text-blue-900 text-sm leading-relaxed font-medium">
-                          {eligibility?.simplifiedExplanation || "Analysis in progress..."}
+                          {eligibility?.simplifiedExplanation || (analysisError ? "Explanation unavailable. Retry the analysis." : "Analysis in progress...")}
                         </p>
                       )}
                     </section>
@@ -479,7 +513,7 @@ export default function App() {
                   <div className="space-y-6">
                     <div className={cn(
                       "p-6 rounded-3xl border transition-all",
-                      isAnalyzing ? "bg-stone-50 border-stone-200" : 
+                      isAnalyzing || !eligibility ? "bg-stone-50 border-stone-200" :
                       eligibility?.isEligible ? "bg-emerald-50 border-emerald-200" : "bg-red-50 border-red-200"
                     )}>
                       <h3 className="font-bold mb-4 flex items-center justify-between">
@@ -537,6 +571,12 @@ export default function App() {
                             </div>
                           )}
                         </div>
+                      ) : analysisError ? (
+                        <ErrorNotice
+                          title="Couldn't check eligibility"
+                          message={analysisError}
+                          onRetry={() => handleSelectScheme(selectedScheme)}
+                        />
                       ) : null}
                     </div>
 
