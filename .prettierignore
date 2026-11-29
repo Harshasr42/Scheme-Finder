@@ -1,0 +1,9 @@
+dist
+node_modules
+.vercel
+.screenshots
+.playwright-cli
+package-lock.json
+shared/schemes.generated.*
+data/
+*.md
