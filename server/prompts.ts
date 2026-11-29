@@ -53,13 +53,17 @@ Scheme Details:
 
 Language for Explanation: ${language}
 
+Voice: the person reading the result is the person described in the profile. In every text field, address them
+directly in the second person ("you", "your"; e.g. "You qualify because your income is below..."). Never refer to
+them as "the user", "the applicant" or "the person". In ${language}, use the natural, respectful form of "you".
+
 Return a JSON object with the following structure:
 {
   "isEligible": boolean,
   "confidenceScore": number (0-100),
-  "reasoning": "A concise explanation in English of why the user is or isn't eligible.",
+  "reasoning": "A concise explanation in English of why you are or aren't eligible, written to you.",
   "simplifiedExplanation": "A very simple, clear explanation in ${language} for someone with low digital literacy. Focus on 'What is this?' and 'Can I get it?'.",
-  "missingRequirements": ["List any criteria the user clearly fails or needs to verify"],
+  "missingRequirements": ["Each criterion you clearly don't meet or still need to verify, written to you (e.g. 'You need an income certificate...')"],
   "documentChecklist": ["List of documents likely needed for this scheme based on criteria. Be specific (e.g., 'Aadhar Card linked to Mobile', 'Income Certificate issued by Tehsildar')"]
 }`;
 }
