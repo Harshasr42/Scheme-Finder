@@ -2,7 +2,8 @@ import { motion } from "motion/react";
 import { AlertCircle, ArrowRight, Briefcase, FileText, Filter, GraduationCap, HelpCircle, IndianRupee, MapPin, User } from "lucide-react";
 import { CATEGORIES, GENDERS, STATES } from "../constants";
 import { cn } from "../lib/cn";
-import { parseNumberInput, profileCompleteness } from "../lib/profile";
+import { NumberField } from "../components/NumberField";
+import { profileCompleteness } from "../lib/profile";
 import type { UserProfile } from "../services/api";
 
 type Props = {
@@ -48,17 +49,15 @@ export function ProfileView({ profile, onChange, onClear, onDone }: Props) {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="space-y-4">
-          <label className="block">
-            <span className="text-sm font-medium text-stone-700 flex items-center gap-2">
-              <User className="w-4 h-4" /> Age
-            </span>
-            <input
-              type="number"
-              value={profile.age ?? ""}
-              onChange={(e) => onChange({ age: parseNumberInput(e.target.value) })}
-              className="mt-1 block w-full rounded-xl border-stone-200 bg-stone-50 px-4 py-2 focus:border-emerald-500 focus:ring-emerald-500"
-            />
-          </label>
+          <NumberField
+            label={<><User className="w-4 h-4" /> Age</>}
+            value={profile.age}
+            onChange={(age) => onChange({ age })}
+            min={1}
+            max={120}
+            integer
+            errorText="Enter your age in whole years, between 1 and 120."
+          />
 
           <label className="block">
             <span className="text-sm font-medium text-stone-700 flex items-center gap-2">
@@ -87,17 +86,14 @@ export function ProfileView({ profile, onChange, onClear, onDone }: Props) {
             </select>
           </label>
 
-          <label className="block">
-            <span className="text-sm font-medium text-stone-700 flex items-center gap-2">
-              <IndianRupee className="w-4 h-4" /> Annual Income (₹)
-            </span>
-            <input
-              type="number"
-              value={profile.annualIncome ?? ""}
-              onChange={(e) => onChange({ annualIncome: parseNumberInput(e.target.value) })}
-              className="mt-1 block w-full rounded-xl border-stone-200 bg-stone-50 px-4 py-2"
-            />
-          </label>
+          <NumberField
+            label={<><IndianRupee className="w-4 h-4" /> Annual Income (₹)</>}
+            value={profile.annualIncome}
+            onChange={(annualIncome) => onChange({ annualIncome })}
+            min={0}
+            max={1_000_000_000}
+            errorText="Enter your yearly income in rupees (0 or more)."
+          />
         </div>
 
         <div className="space-y-4">

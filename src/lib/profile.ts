@@ -53,10 +53,3 @@ export function profileCompleteness(profile: UserProfile): number {
   ];
   return Math.round((answered.filter(Boolean).length / answered.length) * 100);
 }
-
-/** Empty input → null (unanswered) instead of NaN. */
-export function parseNumberInput(value: string): number | null {
-  if (value.trim() === "") return null;
-  const n = Number(value);
-  return Number.isFinite(n) ? n : null;
-}
