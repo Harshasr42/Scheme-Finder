@@ -6,7 +6,9 @@ import { useEligibility } from "./hooks/useEligibility";
 import { useHashRoute } from "./hooks/useHashRoute";
 import { useProfile } from "./hooks/useProfile";
 import { useSchemeSearch } from "./hooks/useSchemeSearch";
+import { LANGUAGES } from "./constants";
 import { profileCompleteness } from "./lib/profile";
+import { readJson, writeJson } from "./lib/storage";
 import type { Scheme } from "./services/api";
 import type { Language, View } from "./types";
 import { DashboardView } from "./views/DashboardView";
@@ -15,13 +17,20 @@ import { ProfileView } from "./views/ProfileView";
 import { SchemeDetailView } from "./views/SchemeDetailView";
 import { SchemeNotFoundView } from "./views/SchemeNotFoundView";
 
+function loadLanguage(): Language {
+  const saved = readJson("local", "language");
+  return LANGUAGES.find((l) => l === saved) ?? "English";
+}
+
 export default function App() {
   const { route, navigate } = useHashRoute();
   const { profile, updateProfile, clearProfile } = useProfile();
-  const [language, setLanguage] = useState<Language>("English");
+  const [language, setLanguage] = useState<Language>(loadLanguage);
   const [searchQuery, setSearchQuery] = useState("");
   const search = useSchemeSearch();
   const eligibility = useEligibility();
+
+  useEffect(() => writeJson("local", "language", language), [language]);
 
   const view = route.view;
   const goTo = (next: View) => navigate({ view: next });
