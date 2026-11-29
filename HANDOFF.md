@@ -1,6 +1,6 @@
 # YojanaSetu handoff
 
-Last updated: 2026-11-29. Branch `claude-upgrade` was merged to `main` in PR #1 (`a0fca48`).
+Last updated: 2026-11-29. Branch `claude-upgrade` was merged to `main` in PR #1 (`a0fca48`). Phases 3 and 4 are on branch `phase-3` (pushed, not merged).
 
 **Goal:** a guide to government schemes that people can trust, starting with students (scholarships and education aid). Scheme facts come from official sources and are stored with a source link and a date. Code decides eligibility. The AI only explains or translates verified text, and never adds facts.
 
@@ -39,6 +39,21 @@ Last updated: 2026-11-29. Branch `claude-upgrade` was merged to `main` in PR #1 
 - **Disclaimer:** in the footer and on every verified page.
 - Vitest was pulled forward from Phase 4 (57 tests).
 
+### Phase 3: design (approved at the checkpoint)
+- Tokens for colour, type and radius in `src/index.css`, light and dark. Dark mode follows the device, with a toggle. Contrast passes WCAG AA in both themes.
+- Noto Sans for every script. Hints and errors are at least 15px, badges and captions 13px, and Indic text never below 14px.
+- Core and trust components in `src/components/ui/` and `src/components/`. Disabled buttons are flat and grey.
+- Home, profile, results and both scheme pages are redesigned. Every rule shows its official wording.
+- Scheme pages load on demand and `motion` was removed, so the main bundle went from 416 kB to 275 kB.
+- The dev-only `#/design` gallery and `#/design/verified` preview are not in production builds.
+
+### Phase 4: quality (no UI changes)
+- 83 tests: unit, API pipeline and Testing Library UI flows, with the API mocked.
+- ESLint with zero warnings and Prettier. The Prettier pass left the build output byte-identical.
+- Husky + lint-staged pre-commit hook, and `.gitattributes` keeps LF line endings.
+- GitHub Actions CI: lint, format, typecheck, test, data check, build, a key-leak check on `dist/`, and `npm audit --omit=dev`.
+- Docs: `CLAUDE.md`, `docs/DATA_GUIDE.md`, `docs/DEPLOY.md` and `CHANGELOG.md`, plus an updated README.
+
 ## 2. Decisions we made
 
 - **Report an error:** placeholder for now. `REPORT_ERROR_URL` in `src/config.ts` is `""`, and until it's filled the button says reporting isn't set up. It must be filled before shipping.
@@ -64,10 +79,11 @@ Last updated: 2026-11-29. Branch `claude-upgrade` was merged to `main` in PR #1 
 - **Agreed stops:**
   - Plan mode and your approval before each phase.
   - STOP after 2c with a summary and sample records (reached; waiting on sources).
-  - Phase 3: STOP after the tokens and core components, with screenshots, then one screen at a time.
+  - Phases 3 and 4: stop only for your documents, one design checkpoint (done) and before deployment.
 - **Working rules:**
   - Small commits, one concern each.
-  - Test servers run on port 3001, never 3000.
+  - Test servers run on port 3001, never 3000. If 3001 is busy (an old Vite from the OneDrive copy held it), use 3002.
+  - Push `phase-3` at checkpoints and phase ends. Don't merge to `main`.
   - Secrets are never printed or committed, and `.env` stays ignored.
 
 ## 3. What's left, in order
@@ -76,17 +92,8 @@ Last updated: 2026-11-29. Branch `claude-upgrade` was merged to `main` in PR #1 
    - Starred: NSP Pre Matric Scholarship for Students with Disabilities; NSP Post Matric Scholarship for Students with Disabilities; Karnataka Pre-Matric Scholarship for SC students (classes 9 and 10).
 2. **Test the real Gemini translation** end to end with `vercel dev --listen 3001` and your key. Until now only the mocked tests have covered it.
 3. **Fill `REPORT_ERROR_URL`.**
-4. **Phase 3, UI/UX:**
-   - Design tokens (Tailwind v4 `@theme`), dark mode and core components (Button, Input, Select, Card, Badge, Toggle, Skeleton, ErrorState, VerdictBadge, SourceBadge, DeadlineBadge). STOP with screenshots.
-   - Then one screen at a time: home/search, profile, results, scheme detail.
-   - Accessibility, skeleton loaders, a code-split detail view, and Noto Sans / Noto Sans Kannada.
-5. **Phase 4, quality and ship:**
-   - Testing Library UI and API tests.
-   - ESLint, Prettier, husky and lint-staged.
-   - GitHub Actions: lint, typecheck, test, validate data, build, and `npm audit --omit=dev`.
-   - CLAUDE.md and `docs/DATA_GUIDE.md`.
-   - Vercel checklist: env vars, Upstash rate limiting, a budget alert on the Gemini key, and optional billing for grounding.
-   - Changelog.
+4. **Deployment (STOP: needs your go-ahead):** work through `docs/DEPLOY.md`. You'll need the Vercel project, env vars, Upstash, and a budget alert on the key.
+5. **Merge `phase-3` into `main`** through a PR once you've reviewed it and CI is green.
 
 ## 4. Documents I still need from you
 
@@ -116,9 +123,10 @@ Proposed pilot names (from scholarships.gov.in and ssp.karnataka.gov.in, read 20
 - **No verified records yet.** `data/schemes/` is empty, so every search falls back to "Not verified" AI results.
 - **The Report an error button doesn't work yet** (placeholder).
 - **The live Gemini translation hasn't been tested**; only the mocked tests cover it.
-- **`npm audit` finds 39 vulnerabilities in dev-only packages**, most likely from the `vercel` CLI. Shipped packages have 0.
+- **`npm audit` finds 42 vulnerabilities in dev-only packages**, most likely from the `vercel` CLI. Shipped packages have 0, and CI checks this.
 - **Leftover packages on disk** (tsx, esbuild) remain from the dependency removal. They're harmless; `npm prune` clears them.
 - **The `dev` and `start` scripts bind port 3000.** Use `--listen 3001` / `--port 3001` for test runs.
 - **The Karnataka postmatric portal** failed with a certificate error when its list was read, so its schemes could only be read from ssp.karnataka.gov.in.
 - **The NSP list has no minority scholarships today**, so minority coverage depends on Karnataka (Vidyasiri for minorities).
-- **No CI, ESLint or Prettier** yet (Phase 4).
+- **CI hasn't run on GitHub yet.** The first push of `.github/workflows/ci.yml` triggers it. Check the Actions tab.
+- **The screenshots used mocked API data** (no key yet). The live search and translation are still untested.
