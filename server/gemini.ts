@@ -4,10 +4,11 @@ import {
   SchemeSchema,
   type EligibilityResult,
   type Scheme,
+  type SearchResult,
   type UserProfile,
 } from "../shared/schemas.js";
 import { buildEligibilityPrompt, buildSearchPrompt } from "./prompts.js";
-import { extractJson, sanitizeUrl, schemeId } from "./sanitize.js";
+import { extractJson, officialGovUrl, sanitizeUrl, schemeId } from "./sanitize.js";
 
 export class ConfigError extends Error {}
 
@@ -28,40 +29,66 @@ const model = () => process.env.GEMINI_MODEL || DEFAULT_MODEL;
 
 const stringArray = { type: Type.ARRAY, items: { type: Type.STRING } };
 
-export async function searchSchemes(query: string, profile?: UserProfile): Promise<Scheme[]> {
+const SEARCH_SCHEMA = {
+  type: Type.ARRAY,
+  items: {
+    type: Type.OBJECT,
+    properties: {
+      name: { type: Type.STRING },
+      ministry: { type: Type.STRING },
+      level: { type: Type.STRING, enum: ["Central", "State"] },
+      category: { type: Type.STRING },
+      description: { type: Type.STRING },
+      benefits: { type: Type.STRING },
+      eligibilityCriteria: stringArray,
+      officialLink: { type: Type.STRING },
+    },
+    required: ["name", "ministry", "level", "category", "description", "benefits", "eligibilityCriteria", "officialLink"],
+  },
+};
+
+/** GEMINI_GROUNDING=off disables Google Search grounding (default: on). */
+const groundingEnabled = () => process.env.GEMINI_GROUNDING?.trim().toLowerCase() !== "off";
+
+/** Quota (429) or a grounding/search-tool rejection: worth one retry without grounding. */
+export function isGroundingError(error: unknown): boolean {
+  const status = (error as { status?: unknown })?.status;
+  if (status === 429) return true;
+  const message = error instanceof Error ? error.message : String(error);
+  return status === 400 && /ground|google_?search/i.test(message);
+}
+
+async function runSearch(query: string, profile: UserProfile | undefined, grounded: boolean): Promise<SearchResult> {
   const response = await getClient().models.generateContent({
     model: model(),
-    contents: buildSearchPrompt(query, profile),
+    contents: buildSearchPrompt(query, profile, grounded),
     config: {
-      tools: [{ googleSearch: {} }],
+      ...(grounded ? { tools: [{ googleSearch: {} }] } : {}),
       responseMimeType: "application/json",
-      responseSchema: {
-        type: Type.ARRAY,
-        items: {
-          type: Type.OBJECT,
-          properties: {
-            name: { type: Type.STRING },
-            ministry: { type: Type.STRING },
-            level: { type: Type.STRING, enum: ["Central", "State"] },
-            category: { type: Type.STRING },
-            description: { type: Type.STRING },
-            benefits: { type: Type.STRING },
-            eligibilityCriteria: stringArray,
-            officialLink: { type: Type.STRING },
-          },
-          required: ["name", "ministry", "level", "category", "description", "benefits", "eligibilityCriteria", "officialLink"],
-        },
-      },
+      responseSchema: SEARCH_SCHEMA,
     },
   });
 
   const raw = extractJson(response.text ?? "[]");
   if (!Array.isArray(raw)) throw new Error("Expected a JSON array of schemes");
-  return normalizeSchemes(raw);
+  // Without grounding, links are model guesses: keep only government domains.
+  return { schemes: normalizeSchemes(raw, { govLinksOnly: !grounded }), grounded };
+}
+
+export async function searchSchemes(query: string, profile?: UserProfile): Promise<SearchResult> {
+  if (!groundingEnabled()) return runSearch(query, profile, false);
+  try {
+    return await runSearch(query, profile, true);
+  } catch (error) {
+    if (!isGroundingError(error)) throw error;
+    const status = (error as { status?: unknown })?.status ?? "n/a";
+    console.warn(`[api:search] grounded call failed (status=${status}); retrying once without grounding`);
+    return runSearch(query, profile, false);
+  }
 }
 
 /** Validates model output item by item; drops malformed entries instead of failing the whole search. */
-export function normalizeSchemes(raw: unknown[]): Scheme[] {
+export function normalizeSchemes(raw: unknown[], options: { govLinksOnly?: boolean } = {}): Scheme[] {
   const seen = new Set<string>();
   const schemes: Scheme[] = [];
   for (const item of raw) {
@@ -78,7 +105,7 @@ export function normalizeSchemes(raw: unknown[]): Scheme[] {
       description: String(s.description ?? ""),
       benefits: String(s.benefits ?? ""),
       eligibilityCriteria: Array.isArray(s.eligibilityCriteria) ? s.eligibilityCriteria.map(String).slice(0, 30) : [],
-      officialLink: sanitizeUrl(s.officialLink),
+      officialLink: options.govLinksOnly ? officialGovUrl(s.officialLink) : sanitizeUrl(s.officialLink),
     });
     if (parsed.success && !seen.has(parsed.data.id)) {
       seen.add(parsed.data.id);

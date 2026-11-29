@@ -9,6 +9,14 @@ export function sanitizeUrl(raw: unknown): string {
   }
 }
 
+/** Returns the URL only if it is http(s) on a .gov.in or .nic.in host; otherwise "". */
+export function officialGovUrl(raw: unknown): string {
+  const href = sanitizeUrl(raw);
+  if (!href) return "";
+  const host = new URL(href).hostname.toLowerCase();
+  return /(^|\.)(gov|nic)\.in$/.test(host) ? href : "";
+}
+
 /** Strips characters that could close our prompt delimiters, and collapses whitespace. */
 export function sanitizePromptText(value: string): string {
   return value.replace(/[<>`]/g, "").replace(/\s+/g, " ").trim();

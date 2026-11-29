@@ -9,7 +9,7 @@ const GUARD =
 const profileBlock = (profile: UserProfile) =>
   `<user_profile>${sanitizePromptText(JSON.stringify(profile))}</user_profile>`;
 
-export function buildSearchPrompt(query: string, profile?: UserProfile): string {
+export function buildSearchPrompt(query: string, profile?: UserProfile, grounded = true): string {
   return `
 Search for real, current Indian Government welfare schemes (Central, State, or District level) related to the user's query.
 ${GUARD}
@@ -17,7 +17,9 @@ ${GUARD}
 <user_query>${sanitizePromptText(query) || "Top welfare schemes"}</user_query>
 ${profile ? `Consider this user profile for relevance:\n${profileBlock(profile)}` : ""}
 
-Use Google Search to find the most up-to-date information.
+${grounded
+  ? "Use Google Search to find the most up-to-date information."
+  : "Answer from your own knowledge. Only include well-established schemes; if unsure of an official URL, return an empty string for officialLink."}
 
 Return a list of real schemes. For each scheme, provide:
 - name

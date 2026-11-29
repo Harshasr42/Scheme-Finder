@@ -53,6 +53,8 @@ export const EligibilityRequestSchema = z.object({
 export type UserProfile = z.infer<typeof UserProfileSchema>;
 export type Scheme = z.infer<typeof SchemeSchema>;
 export type EligibilityResult = z.infer<typeof EligibilityResultSchema>;
+/** `grounded: false` means Google Search was unavailable and results come from the model's own knowledge. */
+export type SearchResult = { schemes: Scheme[]; grounded: boolean };
 export type SearchRequest = z.infer<typeof SearchRequestSchema>;
 export type EligibilityRequest = z.input<typeof EligibilityRequestSchema>;
 

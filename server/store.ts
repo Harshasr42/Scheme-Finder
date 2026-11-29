@@ -33,8 +33,16 @@ async function hashKey(input: unknown): Promise<string> {
   return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-/** Returns a cached value for `input`, or computes, stores and returns it. Cache errors never fail the request. */
-export async function cached<T>(namespace: string, input: unknown, compute: () => Promise<T>): Promise<T> {
+/**
+ * Returns a cached value for `input`, or computes, stores and returns it. Cache errors never fail the request.
+ * `shouldCache` can veto storing a result (e.g. degraded fallback results).
+ */
+export async function cached<T>(
+  namespace: string,
+  input: unknown,
+  compute: () => Promise<T>,
+  shouldCache: (value: T) => boolean = () => true,
+): Promise<T> {
   if (!redis) return compute();
   const key = `cache:${namespace}:${await hashKey(input)}`;
   try {
@@ -44,6 +52,7 @@ export async function cached<T>(namespace: string, input: unknown, compute: () =
     console.error(`[cache:${namespace}] read failed`, error);
   }
   const value = await compute();
+  if (!shouldCache(value)) return value;
   try {
     // Awaited: a serverless instance can be frozen right after the response, dropping un-awaited writes.
     await redis.set(key, value, { ex: CACHE_TTL_SECONDS });

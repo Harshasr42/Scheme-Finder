@@ -2,13 +2,13 @@ import type {
   ApiResult,
   EligibilityRequest,
   EligibilityResult,
-  Scheme,
   SearchRequest,
+  SearchResult,
 } from "../../shared/schemas";
 
-export type { EligibilityResult, Scheme, UserProfile } from "../../shared/schemas";
+export type { EligibilityResult, Scheme, SearchResult, UserProfile } from "../../shared/schemas";
 
-const CACHE_PREFIX = "yojanasetu:v1:";
+const CACHE_PREFIX = "yojanasetu:v2:"; // bump when response shapes change
 
 // Per-tab cache so revisiting a scheme or repeating a search is instant and costs no API call.
 function readCache<T>(key: string): T | undefined {
@@ -57,6 +57,6 @@ async function postJson<T>(path: string, body: unknown): Promise<ApiResult<T>> {
   return result;
 }
 
-export const searchSchemes = (request: SearchRequest) => postJson<Scheme[]>("/api/search", request);
+export const searchSchemes = (request: SearchRequest) => postJson<SearchResult>("/api/search", request);
 
 export const analyzeEligibility = (request: EligibilityRequest) => postJson<EligibilityResult>("/api/eligibility", request);

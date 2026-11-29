@@ -73,7 +73,7 @@ export default function App() {
     setSearchError(null);
     const result = await searchSchemes({ query: searchQuery || "Top welfare schemes", profile });
     if (result.ok) {
-      setSchemes(result.data);
+      setSchemes(result.data.schemes);
     } else {
       setSchemes([]);
       setSearchError(result.error.message);
