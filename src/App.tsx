@@ -4,6 +4,7 @@ import { Footer } from "./components/Footer";
 import { NavBar } from "./components/NavBar";
 import { INITIAL_PROFILE } from "./constants";
 import { useEligibility } from "./hooks/useEligibility";
+import { useHashRoute } from "./hooks/useHashRoute";
 import { useSchemeSearch } from "./hooks/useSchemeSearch";
 import { profileCompleteness } from "./lib/profile";
 import type { Scheme, UserProfile } from "./services/api";
@@ -12,15 +13,20 @@ import { DashboardView } from "./views/DashboardView";
 import { LandingView } from "./views/LandingView";
 import { ProfileView } from "./views/ProfileView";
 import { SchemeDetailView } from "./views/SchemeDetailView";
+import { SchemeNotFoundView } from "./views/SchemeNotFoundView";
 
 export default function App() {
-  const [view, setView] = useState<View>("landing");
+  const { route, navigate } = useHashRoute();
   const [profile, setProfile] = useState<UserProfile>(INITIAL_PROFILE);
   const [language, setLanguage] = useState<Language>("English");
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedScheme, setSelectedScheme] = useState<Scheme | null>(null);
   const search = useSchemeSearch();
   const eligibility = useEligibility();
+
+  const view = route.view;
+  const goTo = (next: View) => navigate({ view: next });
+  const selectedScheme =
+    view === "scheme-detail" ? search.schemes.find((s) => s.id === route.schemeId) ?? null : null;
 
   const handleSearch = () => search.search(searchQuery, profile);
 
@@ -31,17 +37,13 @@ export default function App() {
     }
   }, [view]);
 
-  const handleSelectScheme = (scheme: Scheme) => {
-    setSelectedScheme(scheme);
-    setView("scheme-detail");
-    eligibility.analyze(profile, scheme, language);
-  };
+  // Analyze whenever a scheme page is shown (click, Back/Forward) or the language changes,
+  // since the explanation is generated in the chosen language.
+  useEffect(() => {
+    if (selectedScheme) eligibility.analyze(profile, selectedScheme, language);
+  }, [selectedScheme?.id, language]);
 
-  // The explanation is generated in the chosen language, so an open analysis must be re-run.
-  const changeLanguage = (next: Language) => {
-    setLanguage(next);
-    if (view === "scheme-detail" && selectedScheme) eligibility.analyze(profile, selectedScheme, next);
-  };
+  const handleSelectScheme = (scheme: Scheme) => navigate({ view: "scheme-detail", schemeId: scheme.id });
 
   const updateProfile = (updates: Partial<UserProfile>) => {
     setProfile((prev) => ({ ...prev, ...updates }));
@@ -49,14 +51,14 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-stone-50">
-      <NavBar view={view} language={language} onLanguageChange={changeLanguage} onNavigate={setView} />
+      <NavBar view={view} language={language} onLanguageChange={setLanguage} onNavigate={goTo} />
 
       <main className="max-w-4xl mx-auto px-4 py-8">
         <AnimatePresence mode="wait">
-          {view === "landing" && <LandingView key="landing" onStart={() => setView("profile")} />}
+          {view === "landing" && <LandingView key="landing" onStart={() => goTo("profile")} />}
 
           {view === "profile" && (
-            <ProfileView key="profile" profile={profile} onChange={updateProfile} onDone={() => setView("dashboard")} />
+            <ProfileView key="profile" profile={profile} onChange={updateProfile} onDone={() => goTo("dashboard")} />
           )}
 
           {view === "dashboard" && (
@@ -68,22 +70,26 @@ export default function App() {
               search={search}
               onSearch={handleSearch}
               onSelectScheme={handleSelectScheme}
-              onEditProfile={() => setView("profile")}
+              onEditProfile={() => goTo("profile")}
             />
           )}
 
           {view === "scheme-detail" && selectedScheme && (
             <SchemeDetailView
-              key="scheme-detail"
+              key={`scheme-${selectedScheme.id}`}
               scheme={selectedScheme}
               grounded={search.grounded}
               profile={profile}
               language={language}
               check={eligibility}
-              onBack={() => setView("dashboard")}
-              onRetry={() => handleSelectScheme(selectedScheme)}
-              onEditProfile={() => setView("profile")}
+              onBack={() => goTo("dashboard")}
+              onRetry={() => eligibility.analyze(profile, selectedScheme, language)}
+              onEditProfile={() => goTo("profile")}
             />
+          )}
+
+          {view === "scheme-detail" && !selectedScheme && (
+            <SchemeNotFoundView key="scheme-not-found" onBack={() => goTo("dashboard")} />
           )}
         </AnimatePresence>
       </main>
