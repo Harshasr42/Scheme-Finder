@@ -37,13 +37,19 @@ export default function App() {
     eligibility.analyze(profile, scheme, language);
   };
 
+  // The explanation is generated in the chosen language, so an open analysis must be re-run.
+  const changeLanguage = (next: Language) => {
+    setLanguage(next);
+    if (view === "scheme-detail" && selectedScheme) eligibility.analyze(profile, selectedScheme, next);
+  };
+
   const updateProfile = (updates: Partial<UserProfile>) => {
     setProfile((prev) => ({ ...prev, ...updates }));
   };
 
   return (
     <div className="min-h-screen bg-stone-50">
-      <NavBar view={view} language={language} onLanguageChange={setLanguage} onNavigate={setView} />
+      <NavBar view={view} language={language} onLanguageChange={changeLanguage} onNavigate={setView} />
 
       <main className="max-w-4xl mx-auto px-4 py-8">
         <AnimatePresence mode="wait">
