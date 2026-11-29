@@ -1,12 +1,17 @@
 import { CheckCircle, HelpCircle, XCircle } from "lucide-react";
 import type { Verdict } from "../services/api";
+import type { BadgeTone } from "../components/ui/Badge";
 
-export const VERDICT_UI: Record<Verdict, { label: string; panel: string; badge: string; Icon: typeof CheckCircle }> = {
-  likely_eligible: { label: "Likely Eligible", panel: "bg-emerald-50 border-emerald-200", badge: "bg-emerald-100 text-emerald-600", Icon: CheckCircle },
-  needs_details: { label: "Need More Details", panel: "bg-amber-50 border-amber-200", badge: "bg-amber-100 text-amber-600", Icon: HelpCircle },
-  likely_not_eligible: { label: "Likely Not Eligible", panel: "bg-red-50 border-red-200", badge: "bg-red-100 text-red-600", Icon: XCircle },
+export const VERDICT_UI: Record<Verdict, { label: string; tone: BadgeTone; panel: string; badge: string; Icon: typeof CheckCircle }> = {
+  likely_eligible: { label: "Likely eligible", tone: "ok", panel: "bg-ok-soft border-ok-line", badge: "bg-ok-soft text-ok", Icon: CheckCircle },
+  needs_details: { label: "Need more details", tone: "warn", panel: "bg-warn-soft border-warn-line", badge: "bg-warn-soft text-warn", Icon: HelpCircle },
+  likely_not_eligible: { label: "Likely not eligible", tone: "danger", panel: "bg-danger-soft border-danger-line", badge: "bg-danger-soft text-danger", Icon: XCircle },
 };
 
-/** Unverified (AI-only) results never claim "Likely Eligible". */
+/** Unverified (AI-only) results never claim "Likely eligible". */
 export const verdictLabel = (verdict: Verdict, verified: boolean) =>
   !verified && verdict === "likely_eligible" ? "Possibly eligible (unverified)" : VERDICT_UI[verdict].label;
+
+/** Unverified results show "likely eligible" in the neutral tone, so colour doesn't overstate it. */
+export const verdictTone = (verdict: Verdict, verified: boolean): BadgeTone =>
+  !verified && verdict === "likely_eligible" ? "neutral" : VERDICT_UI[verdict].tone;
