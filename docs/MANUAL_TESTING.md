@@ -22,7 +22,13 @@ curl -s -X POST http://localhost:3000/api/search -H "content-type: application/j
 - [ ] API: `"ok":true`, `"grounded":false`.
 - [ ] Every `officialLink` is either `""` or an `https?://…gov.in` / `…nic.in` URL. No `.org` or `.com` links.
 - [ ] UI: the amber notice *"These results may be outdated. Please verify on the official government website before applying."* appears above the results **and** on the scheme detail page.
+- [ ] For a scheme with a `.gov.in` link, the header and bottom buttons show **Department website (unverified)** *and* **Search on myscheme.gov.in**. The words "Official Portal" never appear.
 - [ ] For a scheme with an empty link, both the header link and the bottom button say **Search on myscheme.gov.in** and open `https://www.myscheme.gov.in/search`.
+
+## Eligibility wording (any path)
+- [ ] The verdict shows only **Likely Eligible** or **Not Eligible**, with no "% match" figure.
+- [ ] The reasoning, simplified explanation and "Needs Verification" items address you as "you" and never say "the user".
+- [ ] Leave Age, Income and Occupation blank and open a scheme. "Based on your details" shows them as *not provided*, and the reasoning says things like "You haven't provided…" instead of treating them as 0.
 - [ ] Run the same search again: the response comes from the browser cache (no new terminal line). In a new tab it calls the API again, because ungrounded results are not stored in the 24h server cache.
 
 ## 3. Grounding off
