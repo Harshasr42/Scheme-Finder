@@ -6,7 +6,9 @@
   "scripts": {
     "start": "vercel dev --local --listen 3000",
     "dev": "vite --port=3000",
-    "build": "vite build",
+    "build": "npm run data:check && vite build",
+    "data:build": "vite-node scripts/build-data.ts",
+    "data:check": "vite-node scripts/build-data.ts --check",
     "preview": "vite preview",
     "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
     "lint": "tsc --noEmit",
