@@ -7,11 +7,15 @@ const MAX_BODY_BYTES = 32 * 1024;
 
 const STATUS: Record<ApiErrorCode, number> = {
   BAD_REQUEST: 400,
+  NOT_FOUND: 404,
   RATE_LIMITED: 429,
   UPSTREAM_ERROR: 502,
   CONFIG_ERROR: 500,
   NETWORK_ERROR: 503,
 };
+
+/** Thrown by a handler when the requested item doesn't exist; mapped to 404. */
+export class NotFoundError extends Error {}
 
 export function fail(code: ApiErrorCode, message: string): Response {
   const body: ApiResult<never> = { ok: false, error: { code, message } };
@@ -72,6 +76,7 @@ export async function handleJsonPost<S extends z.ZodType, T>(
     const body: ApiResult<T> = { ok: true, data: await options.run(parsed.data) };
     return Response.json(body);
   } catch (error) {
+    if (error instanceof NotFoundError) return fail("NOT_FOUND", error.message);
     logError(options.route, error);
     if (error instanceof ConfigError) return fail("CONFIG_ERROR", "The server is not configured. Please contact the site owner.");
     if (upstreamStatus(error) === 429) return fail("UPSTREAM_ERROR", "The AI service is busy right now. Please try again in a minute.");

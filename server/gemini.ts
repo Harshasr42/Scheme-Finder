@@ -20,14 +20,14 @@ const REQUEST_TIMEOUT_MS = 50_000;
 
 let client: GoogleGenAI | undefined;
 
-function getClient(): GoogleGenAI {
+export function getClient(): GoogleGenAI {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new ConfigError("GEMINI_API_KEY is not set");
   client ??= new GoogleGenAI({ apiKey, httpOptions: { timeout: REQUEST_TIMEOUT_MS } });
   return client;
 }
 
-const model = () => process.env.GEMINI_MODEL || DEFAULT_MODEL;
+export const model = () => process.env.GEMINI_MODEL || DEFAULT_MODEL;
 
 const stringArray = { type: Type.ARRAY, items: { type: Type.STRING } };
 

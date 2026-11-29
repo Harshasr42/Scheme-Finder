@@ -2,6 +2,8 @@ import type {
   ApiResult,
   EligibilityRequest,
   EligibilityResult,
+  ExplainRequest,
+  ExplainResult,
   SearchRequest,
   SearchResult,
 } from "../../shared/schemas";
@@ -57,3 +59,5 @@ async function send<T>(path: string, body: unknown, cacheKey: string): Promise<A
 export const searchSchemes = (request: SearchRequest) => postJson<SearchResult>("/api/search", request);
 
 export const analyzeEligibility = (request: EligibilityRequest) => postJson<EligibilityResult>("/api/eligibility", request);
+
+export const explainScheme = (request: ExplainRequest) => postJson<ExplainResult>("/api/explain", request);
