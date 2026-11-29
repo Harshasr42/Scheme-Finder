@@ -1,24 +1,14 @@
-import { UserProfile } from "./services/geminiService";
+import type { UserProfile } from "./services/api";
 
-export const STATES = [
-  "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh", "Goa", "Gujarat", "Haryana", 
-  "Himachal Pradesh", "Jharkhand", "Karnataka", "Kerala", "Madhya Pradesh", "Maharashtra", "Manipur", 
-  "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", 
-  "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal", "Delhi", "Puducherry"
-];
-
-export const CATEGORIES = ["General", "OBC", "SC", "ST"];
-
-export const LANGUAGES = [
-  "English", "Hindi", "Bengali", "Marathi", "Telugu", "Tamil", "Gujarati", "Urdu", "Kannada", "Odia", "Malayalam", "Punjabi"
-];
+// Option lists live in shared/ so the server validates against the same values.
+export { CATEGORIES, GENDERS, LANGUAGES, STATES } from "../shared/constants";
 
 export const INITIAL_PROFILE: UserProfile = {
-  age: 0,
+  age: null,
   gender: "",
-  state: "Maharashtra",
-  category: "General",
-  annualIncome: 0,
+  state: "",
+  category: "",
+  annualIncome: null,
   occupation: "",
   isStudent: false,
   isFarmer: false,

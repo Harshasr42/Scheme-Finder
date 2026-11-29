@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "devCommand": "vite --port $PORT",
+  "functions": {
+    "api/*.ts": { "maxDuration": 60 }
+  },
+  "rewrites": [
+    {
+      "source": "/((?!api/|@|src/|node_modules/)(?!.*\\.[a-zA-Z0-9]+$).*)",
+      "destination": "/index.html"
+    }
+  ]
+}
