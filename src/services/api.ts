@@ -5,28 +5,13 @@ import type {
   SearchRequest,
   SearchResult,
 } from "../../shared/schemas";
+import { readJson, writeJson } from "../lib/storage";
 
 export type { EligibilityResult, Scheme, SearchResult, UserProfile, Verdict } from "../../shared/schemas";
 
-const CACHE_PREFIX = "yojanasetu:v3:"; // bump when response shapes change
-
 // Per-tab cache so revisiting a scheme or repeating a search is instant and costs no API call.
-function readCache<T>(key: string): T | undefined {
-  try {
-    const raw = sessionStorage.getItem(CACHE_PREFIX + key);
-    return raw ? (JSON.parse(raw) as T) : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
-function writeCache(key: string, value: unknown): void {
-  try {
-    sessionStorage.setItem(CACHE_PREFIX + key, JSON.stringify(value));
-  } catch {
-    // Storage full or blocked: caching is best-effort.
-  }
-}
+const readCache = <T>(key: string) => readJson("session", "api:" + key) as T | undefined;
+const writeCache = (key: string, value: unknown) => writeJson("session", "api:" + key, value);
 
 async function postJson<T>(path: string, body: unknown): Promise<ApiResult<T>> {
   const cacheKey = `${path}:${JSON.stringify(body)}`;
