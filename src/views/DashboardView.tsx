@@ -1,13 +1,15 @@
-import { motion } from "motion/react";
-import { ChevronRight, HelpCircle, Loader2, Search, ShieldCheck, User } from "lucide-react";
+import { ChevronRight, Search, SearchX, ShieldCheck, UserRound } from "lucide-react";
 import type { VerifiedHit } from "../../shared/verifiedSearch";
 import { formatDate } from "../lib/dates";
-import { VERDICT_UI } from "../lib/verdict";
-import { cn } from "../lib/cn";
-import { ErrorNotice } from "../components/ErrorNotice";
 import { NotVerifiedNotice } from "../components/NotVerifiedNotice";
 import { OutdatedNotice } from "../components/OutdatedNotice";
 import { SearchProgress } from "../components/SearchProgress";
+import { VerdictBadge } from "../components/VerdictBadge";
+import { Badge } from "../components/ui/Badge";
+import { Button } from "../components/ui/Button";
+import { Input } from "../components/ui/Field";
+import { SchemeCardSkeleton } from "../components/ui/Skeleton";
+import { EmptyState, ErrorState } from "../components/ui/States";
 import type { SchemeSearch } from "../hooks/useSchemeSearch";
 import type { Scheme } from "../services/api";
 
@@ -24,139 +26,123 @@ type Props = {
   onEditProfile: () => void;
 };
 
+// A whole result row is one link-like button; the chevron says it opens.
+const rowStyles =
+  "group flex w-full items-start gap-3 rounded-panel border border-line bg-surface p-4 text-left transition-colors hover:border-line-strong hover:bg-surface-sunk/40 sm:p-5";
+
 export function DashboardView({ completeness, query, onQueryChange, search, onSearch, onSelectScheme, verified, onSelectVerified, onEditProfile }: Props) {
   const { schemes, isLoading, error, grounded } = search;
   return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-6">
-      {completeness < 100 && (
-        <div
-          onClick={onEditProfile}
-          className="bg-emerald-50 border border-emerald-100 p-4 rounded-2xl flex items-center justify-between cursor-pointer hover:bg-emerald-100 transition-colors"
+    <div className="space-y-6">
+      <header className="space-y-4">
+        <h1 className="text-2xl">Scholarships</h1>
+        <form
+          role="search"
+          className="flex flex-col gap-2 sm:flex-row"
+          onSubmit={(e) => {
+            e.preventDefault();
+            onSearch();
+          }}
         >
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 bg-emerald-600 text-white rounded-full flex items-center justify-center">
-              <User className="w-4 h-4" />
-            </div>
-            <div>
-              <p className="text-sm font-bold text-emerald-900">Complete your profile</p>
-              <p className="text-xs text-emerald-700">Get better scheme matches by adding more details.</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-3">
-            <span className="text-xs font-bold text-emerald-700">{completeness}%</span>
-            <div className="h-1.5 w-20 bg-emerald-200 rounded-full overflow-hidden">
-              <div className="h-full bg-emerald-600" style={{ width: `${completeness}%` }} />
-            </div>
-          </div>
-        </div>
-      )}
-
-      <div className="flex flex-col md:flex-row gap-4">
-        <div className="relative flex-1">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-stone-400 w-5 h-5" />
-          <input
-            type="text"
-            placeholder="Search schemes (e.g. Scholarship, Agriculture...)"
+          <label htmlFor="scheme-search" className="sr-only">
+            Search scholarships
+          </label>
+          <Input
+            id="scheme-search"
+            type="search"
             value={query}
             onChange={(e) => onQueryChange(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && onSearch()}
-            className="w-full pl-12 pr-4 py-4 rounded-2xl border-stone-200 bg-white shadow-sm focus:ring-2 focus:ring-emerald-500 outline-none"
+            placeholder="e.g. post matric, disability, Karnataka"
+            className="sm:flex-1"
           />
-        </div>
-        <button
-          onClick={onSearch}
-          disabled={isLoading}
-          className="bg-emerald-600 text-white px-8 py-4 rounded-2xl font-bold hover:bg-emerald-700 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
-        >
-          {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Search className="w-5 h-5" />}
-          {isLoading ? "Searching…" : "Search"}
+          <Button type="submit" disabled={isLoading}>
+            <Search aria-hidden /> {isLoading ? "Searching…" : "Search"}
+          </Button>
+        </form>
+      </header>
+
+      {completeness < 100 && (
+        <button type="button" onClick={onEditProfile} className={rowStyles}>
+          <UserRound className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden />
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold">Add your details for clearer answers</span>
+            <span className="block text-sm text-ink-muted">{completeness}% of the basic details answered.</span>
+          </span>
+          <ChevronRight className="mt-0.5 size-5 shrink-0 text-ink-faint group-hover:text-ink" aria-hidden />
         </button>
-      </div>
+      )}
 
       {verified.length > 0 ? (
         <VerifiedResults hits={verified} onSelect={onSelectVerified} />
-      ) : (
-        <>
-      {isLoading && <SearchProgress />}
-
-      {!isLoading && !error && schemes.length > 0 && <NotVerifiedNotice />}
-      {!isLoading && !error && schemes.length > 0 && !grounded && <OutdatedNotice />}
-
-      <div className="grid grid-cols-1 gap-4">
-        {isLoading ? (
-          Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} aria-hidden className="bg-white p-6 rounded-2xl border border-stone-100 animate-pulse">
-              <div className="h-6 w-1/3 bg-stone-100 rounded mb-4" />
-              <div className="h-4 w-2/3 bg-stone-50 rounded mb-2" />
-              <div className="h-4 w-1/2 bg-stone-50 rounded" />
-            </div>
-          ))
-        ) : error ? (
-          <ErrorNotice title="Couldn't load schemes" message={error} onRetry={onSearch} />
-        ) : schemes.length > 0 ? (
-          schemes.map((scheme) => (
-            <motion.div
-              key={scheme.id}
-              layoutId={scheme.id}
-              onClick={() => onSelectScheme(scheme)}
-              className="bg-white p-6 rounded-2xl border border-stone-100 hover:border-emerald-200 hover:shadow-md transition-all cursor-pointer group"
-            >
-              <div className="flex justify-between items-start mb-3">
-                <div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-emerald-600 bg-emerald-50 px-2 py-1 rounded-md mb-2 inline-block">
-                    {scheme.ministry}
+      ) : isLoading ? (
+        <div className="space-y-3">
+          <SearchProgress />
+          {Array.from({ length: 3 }, (_, i) => (
+            <SchemeCardSkeleton key={i} />
+          ))}
+        </div>
+      ) : error ? (
+        <ErrorState title="Couldn't load schemes" message={error} onRetry={onSearch} />
+      ) : schemes.length > 0 ? (
+        <section aria-labelledby="ai-results" className="space-y-3">
+          <h2 id="ai-results" className="sr-only">
+            Search results, not verified
+          </h2>
+          <NotVerifiedNotice />
+          {!grounded && <OutdatedNotice />}
+          <ul className="space-y-3">
+            {schemes.map((scheme) => (
+              <li key={scheme.id}>
+                <button type="button" onClick={() => onSelectScheme(scheme)} className={rowStyles}>
+                  <span className="min-w-0 flex-1 space-y-2">
+                    <span className="block text-lg font-semibold leading-snug">{scheme.name}</span>
+                    {scheme.ministry && <span className="block text-sm text-ink-muted">{scheme.ministry}</span>}
+                    <span className="line-clamp-2 block text-sm">{scheme.description}</span>
+                    <span className="flex flex-wrap gap-2 pt-1">
+                      <Badge tone="warn">Not verified</Badge>
+                      <Badge>{scheme.level}</Badge>
+                      {scheme.category && <Badge>{scheme.category}</Badge>}
+                    </span>
                   </span>
-                  <h3 className="text-xl font-bold group-hover:text-emerald-700 transition-colors">{scheme.name}</h3>
-                </div>
-                <ChevronRight className="text-stone-300 group-hover:text-emerald-500 transition-colors" />
-              </div>
-              <p className="text-stone-600 line-clamp-2 text-sm mb-4">{scheme.description}</p>
-              <div className="flex flex-wrap gap-2">
-                <span className="text-xs bg-amber-50 text-amber-800 border border-amber-200 px-3 py-1 rounded-full">Not verified</span>
-                <span className="text-xs bg-stone-100 text-stone-600 px-3 py-1 rounded-full">{scheme.level}</span>
-                <span className="text-xs bg-stone-100 text-stone-600 px-3 py-1 rounded-full">{scheme.category}</span>
-              </div>
-            </motion.div>
-          ))
-        ) : (
-          <div className="text-center py-12 bg-white rounded-3xl border border-dashed border-stone-200">
-            <HelpCircle className="w-12 h-12 text-stone-300 mx-auto mb-4" />
-            <h3 className="text-lg font-bold text-stone-600">No schemes found</h3>
-            <p className="text-stone-400">Try searching for something else or update your profile.</p>
-          </div>
-        )}
-      </div>
-        </>
-      )}
-    </motion.div>
+                  <ChevronRight className="mt-1 size-5 shrink-0 text-ink-faint group-hover:text-ink" aria-hidden />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : search.hasSearched ? (
+        <EmptyState icon={SearchX} title="No schemes found" action={<Button variant="secondary" onClick={onEditProfile}>Add your details</Button>}>
+          Try a shorter search, like “post matric” or “disability”, or add your course and state.
+        </EmptyState>
+      ) : null}
+    </div>
   );
 }
 
 function VerifiedResults({ hits, onSelect }: { hits: VerifiedHit[]; onSelect: (id: string) => void }) {
   return (
     <section aria-labelledby="verified-results" className="space-y-3">
-      <h2 id="verified-results" className="text-sm font-bold text-stone-600 flex items-center gap-2">
-        <ShieldCheck className="w-4 h-4 text-emerald-600" aria-hidden /> Verified schemes, checked against official sources
+      <h2 id="verified-results" className="flex items-center gap-2 text-base font-semibold">
+        <ShieldCheck className="size-5 text-ok" aria-hidden /> Checked against official sources
       </h2>
-      <ul className="grid grid-cols-1 gap-4">
+      <ul className="space-y-3">
         {hits.map(({ record, verdict }) => (
           <li key={record.id}>
-            <button
-              type="button"
-              onClick={() => onSelect(record.id)}
-              className="w-full text-left bg-white p-6 rounded-2xl border border-stone-100 hover:border-emerald-200 hover:shadow-md transition-all group"
-            >
-              <div className="flex justify-between items-start gap-3 mb-2">
-                <h3 className="text-xl font-bold group-hover:text-emerald-700 transition-colors">{record.name}</h3>
-                <ChevronRight className="text-stone-300 group-hover:text-emerald-500 shrink-0" aria-hidden />
-              </div>
-              <div className="flex flex-wrap gap-2 text-xs">
-                <span className={cn("px-3 py-1 rounded-full font-medium", VERDICT_UI[verdict].badge)}>{VERDICT_UI[verdict].label}</span>
-                <span className="bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1 rounded-full">
-                  Source: {record.portal === "other" ? "official page" : record.portal}, verified {formatDate(record.last_verified)}
+            <button type="button" onClick={() => onSelect(record.id)} className={rowStyles}>
+              <span className="min-w-0 flex-1 space-y-2">
+                <span className="block text-lg font-semibold leading-snug">{record.name}</span>
+                <span className="block text-sm text-ink-muted">
+                  {record.level === "central" ? "Central scheme" : `${record.state} scheme`} on{" "}
+                  {record.portal === "other" ? "the official portal" : record.portal}. Last verified {formatDate(record.last_verified)}.
                 </span>
-                <span className="bg-stone-100 text-stone-600 px-3 py-1 rounded-full">{record.level === "central" ? "Central" : record.state}</span>
-              </div>
+                <span className="flex flex-wrap gap-2 pt-1">
+                  <VerdictBadge verdict={verdict} verified />
+                  <Badge tone="brand">
+                    <ShieldCheck aria-hidden /> Verified
+                  </Badge>
+                </span>
+              </span>
+              <ChevronRight className="mt-1 size-5 shrink-0 text-ink-faint group-hover:text-ink" aria-hidden />
             </button>
           </li>
         ))}

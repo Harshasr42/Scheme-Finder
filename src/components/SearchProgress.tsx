@@ -14,17 +14,15 @@ export function SearchProgress() {
   }, []);
 
   return (
-    <div role="status" aria-live="polite" className="bg-white border border-emerald-100 p-4 rounded-2xl flex items-center gap-4">
-      <Loader2 className="w-6 h-6 text-emerald-600 animate-spin shrink-0" aria-hidden />
+    <div role="status" aria-live="polite" className="flex items-center gap-3 rounded-panel border border-line bg-surface p-4">
+      <Loader2 className="size-5 shrink-0 animate-spin text-brand" aria-hidden />
       <div className="flex-1">
-        <p className="font-bold text-stone-800">Searching government schemes for you…</p>
-        <p className="text-sm text-stone-500">
-          {seconds < SLOW_AFTER_SECONDS
-            ? "This usually takes about 10–15 seconds."
-            : "Still working. The AI service is slower than usual right now."}
+        <p className="font-semibold">Searching government schemes…</p>
+        <p className="text-sm text-ink-muted">
+          {seconds < SLOW_AFTER_SECONDS ? "This usually takes 10 to 15 seconds." : "Still working. The search service is slower than usual."}
         </p>
       </div>
-      <span className="text-xs tabular-nums text-stone-400" aria-hidden>
+      <span className="text-sm tabular-nums text-ink-muted" aria-hidden>
         {seconds}s
       </span>
     </div>
