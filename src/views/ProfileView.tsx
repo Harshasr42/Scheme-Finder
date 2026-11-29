@@ -8,6 +8,7 @@ import type { UserProfile } from "../services/api";
 type Props = {
   profile: UserProfile;
   onChange: (updates: Partial<UserProfile>) => void;
+  onClear: () => void;
   onDone: () => void;
 };
 
@@ -20,7 +21,7 @@ const FLAGS: Array<{ key: FlagKey; label: string; icon: typeof User }> = [
   { key: "isBPL", label: "BPL Card", icon: FileText },
 ];
 
-export function ProfileView({ profile, onChange, onDone }: Props) {
+export function ProfileView({ profile, onChange, onClear, onDone }: Props) {
   const completeness = profileCompleteness(profile);
   return (
     <motion.div
@@ -143,7 +144,13 @@ export function ProfileView({ profile, onChange, onDone }: Props) {
         </div>
       </div>
 
-      <div className="mt-10 flex justify-end">
+      <div className="mt-10 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-4">
+        <p className="text-xs text-stone-500">
+          Your details are saved on this device only.{" "}
+          <button onClick={onClear} className="underline hover:text-stone-700">
+            Clear saved details
+          </button>
+        </p>
         <button
           onClick={onDone}
           className="bg-emerald-600 text-white px-8 py-3 rounded-xl font-bold hover:bg-emerald-700 transition-all flex items-center gap-2"

@@ -2,12 +2,12 @@ import { useEffect, useState } from "react";
 import { AnimatePresence } from "motion/react";
 import { Footer } from "./components/Footer";
 import { NavBar } from "./components/NavBar";
-import { INITIAL_PROFILE } from "./constants";
 import { useEligibility } from "./hooks/useEligibility";
 import { useHashRoute } from "./hooks/useHashRoute";
+import { useProfile } from "./hooks/useProfile";
 import { useSchemeSearch } from "./hooks/useSchemeSearch";
 import { profileCompleteness } from "./lib/profile";
-import type { Scheme, UserProfile } from "./services/api";
+import type { Scheme } from "./services/api";
 import type { Language, View } from "./types";
 import { DashboardView } from "./views/DashboardView";
 import { LandingView } from "./views/LandingView";
@@ -17,7 +17,7 @@ import { SchemeNotFoundView } from "./views/SchemeNotFoundView";
 
 export default function App() {
   const { route, navigate } = useHashRoute();
-  const [profile, setProfile] = useState<UserProfile>(INITIAL_PROFILE);
+  const { profile, updateProfile, clearProfile } = useProfile();
   const [language, setLanguage] = useState<Language>("English");
   const [searchQuery, setSearchQuery] = useState("");
   const search = useSchemeSearch();
@@ -45,10 +45,6 @@ export default function App() {
 
   const handleSelectScheme = (scheme: Scheme) => navigate({ view: "scheme-detail", schemeId: scheme.id });
 
-  const updateProfile = (updates: Partial<UserProfile>) => {
-    setProfile((prev) => ({ ...prev, ...updates }));
-  };
-
   return (
     <div className="min-h-screen bg-stone-50">
       <NavBar view={view} language={language} onLanguageChange={setLanguage} onNavigate={goTo} />
@@ -58,7 +54,7 @@ export default function App() {
           {view === "landing" && <LandingView key="landing" onStart={() => goTo("profile")} />}
 
           {view === "profile" && (
-            <ProfileView key="profile" profile={profile} onChange={updateProfile} onDone={() => goTo("dashboard")} />
+            <ProfileView key="profile" profile={profile} onChange={updateProfile} onClear={clearProfile} onDone={() => goTo("dashboard")} />
           )}
 
           {view === "dashboard" && (
