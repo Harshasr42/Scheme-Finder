@@ -1,0 +1,114 @@
+import { GoogleGenAI, Type } from "@google/genai";
+import {
+  EligibilityResultSchema,
+  SchemeSchema,
+  type EligibilityResult,
+  type Scheme,
+  type UserProfile,
+} from "../shared/schemas.js";
+import { buildEligibilityPrompt, buildSearchPrompt } from "./prompts.js";
+import { extractJson, sanitizeUrl, schemeId } from "./sanitize.js";
+
+export class ConfigError extends Error {}
+
+const DEFAULT_MODEL = "gemini-3-flash-preview";
+// Fail before the function's maxDuration (60s, vercel.json) so the user gets a clean error.
+const REQUEST_TIMEOUT_MS = 50_000;
+
+let client: GoogleGenAI | undefined;
+
+function getClient(): GoogleGenAI {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) throw new ConfigError("GEMINI_API_KEY is not set");
+  client ??= new GoogleGenAI({ apiKey, httpOptions: { timeout: REQUEST_TIMEOUT_MS } });
+  return client;
+}
+
+const model = () => process.env.GEMINI_MODEL || DEFAULT_MODEL;
+
+const stringArray = { type: Type.ARRAY, items: { type: Type.STRING } };
+
+export async function searchSchemes(query: string, profile?: UserProfile): Promise<Scheme[]> {
+  const response = await getClient().models.generateContent({
+    model: model(),
+    contents: buildSearchPrompt(query, profile),
+    config: {
+      tools: [{ googleSearch: {} }],
+      responseMimeType: "application/json",
+      responseSchema: {
+        type: Type.ARRAY,
+        items: {
+          type: Type.OBJECT,
+          properties: {
+            name: { type: Type.STRING },
+            ministry: { type: Type.STRING },
+            level: { type: Type.STRING, enum: ["Central", "State"] },
+            category: { type: Type.STRING },
+            description: { type: Type.STRING },
+            benefits: { type: Type.STRING },
+            eligibilityCriteria: stringArray,
+            officialLink: { type: Type.STRING },
+          },
+          required: ["name", "ministry", "level", "category", "description", "benefits", "eligibilityCriteria", "officialLink"],
+        },
+      },
+    },
+  });
+
+  const raw = extractJson(response.text ?? "[]");
+  if (!Array.isArray(raw)) throw new Error("Expected a JSON array of schemes");
+  return normalizeSchemes(raw);
+}
+
+/** Validates model output item by item; drops malformed entries instead of failing the whole search. */
+export function normalizeSchemes(raw: unknown[]): Scheme[] {
+  const seen = new Set<string>();
+  const schemes: Scheme[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== "object") continue;
+    const s = item as Record<string, unknown>;
+    const name = String(s.name ?? "");
+    const level = s.level === "State" ? "State" : "Central";
+    const parsed = SchemeSchema.safeParse({
+      id: schemeId(name, level),
+      name,
+      ministry: String(s.ministry ?? ""),
+      level,
+      category: String(s.category ?? ""),
+      description: String(s.description ?? ""),
+      benefits: String(s.benefits ?? ""),
+      eligibilityCriteria: Array.isArray(s.eligibilityCriteria) ? s.eligibilityCriteria.map(String).slice(0, 30) : [],
+      officialLink: sanitizeUrl(s.officialLink),
+    });
+    if (parsed.success && !seen.has(parsed.data.id)) {
+      seen.add(parsed.data.id);
+      schemes.push(parsed.data);
+    }
+  }
+  return schemes;
+}
+
+export async function analyzeEligibility(profile: UserProfile, scheme: Scheme, language: string): Promise<EligibilityResult> {
+  const response = await getClient().models.generateContent({
+    model: model(),
+    contents: buildEligibilityPrompt(profile, scheme, language),
+    config: {
+      responseMimeType: "application/json",
+      responseSchema: {
+        type: Type.OBJECT,
+        properties: {
+          isEligible: { type: Type.BOOLEAN },
+          confidenceScore: { type: Type.NUMBER },
+          reasoning: { type: Type.STRING },
+          simplifiedExplanation: { type: Type.STRING },
+          missingRequirements: stringArray,
+          documentChecklist: stringArray,
+        },
+        required: ["isEligible", "confidenceScore", "reasoning", "simplifiedExplanation", "missingRequirements", "documentChecklist"],
+      },
+    },
+  });
+
+  // Throws if the model returned something malformed: surfaced as an error, never as "Not Eligible".
+  return EligibilityResultSchema.parse(extractJson(response.text ?? ""));
+}
