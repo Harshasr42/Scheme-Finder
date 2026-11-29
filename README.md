@@ -1,17 +1,24 @@
 # YojanaSetu: AI Scheme Finder
 
-Discover Indian government welfare schemes and check your eligibility in plain language, in 12 Indian languages.
+Find Indian government scholarships and check whether you can apply. Verified schemes are copied from official
+sources with a source link and date; code decides eligibility, and the AI only explains or translates verified
+text into 12 Indian languages. Anything the AI found on its own is labelled "Not verified".
 
-> A full README (screenshots, architecture, module docs) is coming in Phase 4. This covers setup and deployment.
+- Adding a verified scheme: [`docs/DATA_GUIDE.md`](docs/DATA_GUIDE.md)
+- Deploying: [`docs/DEPLOY.md`](docs/DEPLOY.md)
+- Manual test list: [`docs/MANUAL_TESTING.md`](docs/MANUAL_TESTING.md)
+- Changes: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## Stack
 React 19 + Vite + Tailwind CSS v4 on the frontend. Vercel serverless functions in `/api` call Google Gemini (with Google Search grounding). Upstash Redis is optional and adds rate limiting and caching.
 
 ```
-api/        Vercel functions (thin handlers): search.ts, eligibility.ts
-server/     Server-only logic: Gemini client, prompts, validation pipeline, sanitizing, Redis
-shared/     Zod schemas, types and option lists used by both client and server
-src/        React app
+api/        Vercel functions (thin handlers): search.ts, eligibility.ts, explain.ts
+server/     Server-only logic: Gemini client, prompts, request pipeline, fact check, sanitizing, Redis
+shared/     Zod schemas, the eligibility matcher, the scheme record schema and generated verified data
+src/        React app (views, components, hooks); design tokens in src/index.css
+data/       Verified scheme records (schemes/) and the official text they were checked against (sources/)
+scripts/    Data build, data check and the review helper
 ```
 
 ## Local development
@@ -30,8 +37,16 @@ npm start                 # frontend + /api together on http://localhost:3000
 |---|---|
 | `npm start` | Full stack locally (Vite + `/api` functions) |
 | `npm run dev` | Frontend only |
-| `npm run build` | Production build to `dist/` |
-| `npm run lint` | Type-check (`tsc --noEmit`) |
+| `npm run build` | Checks scheme data, then builds to `dist/` |
+| `npm test` | Unit, API and UI tests (Vitest + Testing Library) |
+| `npm run lint` | ESLint (zero warnings) |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm run format` / `format:check` | Prettier |
+| `npm run data:build` | Validate records and regenerate `shared/schemes.generated.ts` |
+| `npm run review:scheme <id>` | Show a record next to its source text before approving it |
+
+A pre-commit hook runs ESLint and Prettier on staged files, and GitHub Actions runs every check above plus a
+key-leak check and a production dependency audit on each push.
 
 ## Environment variables
 
@@ -44,6 +59,9 @@ All of them are **server-only**: the `/api` functions read them through `process
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | | Enables per-IP rate limiting (10 searches and 20 eligibility checks per minute) and a 24h response cache. If unset, both are skipped. `KV_REST_API_URL` and `KV_REST_API_TOKEN` from the Vercel Upstash integration also work. |
 
 ## Deploy to Vercel
+
+The full pre-launch checklist (report-error link, rate limiting, budget alerts, smoke test) is in
+[`docs/DEPLOY.md`](docs/DEPLOY.md).
 
 1. Push the repo to GitHub, then in Vercel choose **Add New → Project** and import it. The framework preset is detected as **Vite**.
 2. Under **Settings → Environment Variables**, add `GEMINI_API_KEY` (Production and Preview). You can also add `GEMINI_MODEL`.
