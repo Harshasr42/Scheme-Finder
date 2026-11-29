@@ -39,12 +39,11 @@ export default function App() {
 
   const handleSearch = () => search.search(searchQuery, profile);
 
-  // Initial search on dashboard load
+  // First visit to the dashboard runs a search. Empty results or an error don't re-trigger it
+  // (that looped expensive calls); the user retries with Search / Try again.
   useEffect(() => {
-    if (view === "dashboard" && search.schemes.length === 0) {
-      handleSearch();
-    }
-  }, [view]);
+    if (view === "dashboard" && !search.hasSearched) handleSearch();
+  }, [view, search.hasSearched]);
 
   // Analyze whenever a scheme page is shown (click, Back/Forward) or the language changes,
   // since the explanation is generated in the chosen language.
