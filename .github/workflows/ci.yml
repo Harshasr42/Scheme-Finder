@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main, phase-3]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Format
+        run: npm run format:check
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Test
+        run: npm test
+      # build runs data:check first: invalid scheme records or stale generated data fail here.
+      - name: Validate scheme data and build
+        run: npm run build
+      - name: Key must not reach the browser bundle
+        run: |
+          if grep -rqE "AIza[0-9A-Za-z_-]{20,}|GEMINI_API_KEY" dist/; then echo "Secret or key name found in dist/"; exit 1; fi
+      - name: Audit shipped dependencies
+        run: npm audit --omit=dev --audit-level=moderate
