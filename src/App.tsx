@@ -20,10 +20,10 @@ import {
   Briefcase,
   GraduationCap
 } from "lucide-react";
-import { type UserProfile, type Scheme, type EligibilityResult, searchSchemes, analyzeEligibility } from "./services/api";
+import { type UserProfile, type Scheme, type EligibilityResult, type Verdict, searchSchemes, analyzeEligibility } from "./services/api";
 import { STATES, CATEGORIES, GENDERS, INITIAL_PROFILE, LANGUAGES } from "./constants";
 import { parseNumberInput, profileCompleteness } from "./lib/profile";
-import { describeProfile, NOT_PROVIDED } from "../shared/profile";
+import { describeProfile, missingProfileFields, NOT_PROVIDED } from "../shared/profile";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
@@ -65,6 +65,12 @@ function schemeLinks(scheme: Scheme, grounded: boolean): SchemeLink[] {
   const unverified = "Department website (unverified)";
   return [{ href: scheme.officialLink, label: unverified, applyLabel: unverified }, MYSCHEME_LINK];
 }
+
+const VERDICT_UI: Record<Verdict, { label: string; panel: string; badge: string; Icon: typeof CheckCircle }> = {
+  likely_eligible: { label: "Likely Eligible", panel: "bg-emerald-50 border-emerald-200", badge: "bg-emerald-100 text-emerald-600", Icon: CheckCircle },
+  needs_details: { label: "Need More Details", panel: "bg-amber-50 border-amber-200", badge: "bg-amber-100 text-amber-600", Icon: HelpCircle },
+  likely_not_eligible: { label: "Likely Not Eligible", panel: "bg-red-50 border-red-200", badge: "bg-red-100 text-red-600", Icon: XCircle },
+};
 
 function OutdatedNotice() {
   return (
@@ -567,7 +573,7 @@ export default function App() {
                     <div className={cn(
                       "p-6 rounded-3xl border transition-all",
                       isAnalyzing || !eligibility ? "bg-stone-50 border-stone-200" :
-                      eligibility?.isEligible ? "bg-emerald-50 border-emerald-200" : "bg-red-50 border-red-200"
+                      VERDICT_UI[eligibility.verdict].panel
                     )}>
                       <h3 className="font-bold mb-4 flex items-center justify-between">
                         AI Eligibility Analysis
@@ -581,24 +587,38 @@ export default function App() {
                         </div>
                       ) : eligibility ? (
                         <div className="space-y-4">
-                          <div className="flex items-center gap-3">
-                            {eligibility.isEligible ? (
-                              <div className="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center shrink-0">
-                                <CheckCircle className="w-7 h-7" />
+                          {(() => {
+                            const { label, badge, Icon } = VERDICT_UI[eligibility.verdict];
+                            return (
+                              <div className="flex items-center gap-3">
+                                <div className={cn("w-12 h-12 rounded-full flex items-center justify-center shrink-0", badge)}>
+                                  <Icon className="w-7 h-7" />
+                                </div>
+                                <p className="font-bold text-lg">{label}</p>
                               </div>
-                            ) : (
-                              <div className="w-12 h-12 bg-red-100 text-red-600 rounded-full flex items-center justify-center shrink-0">
-                                <XCircle className="w-7 h-7" />
-                              </div>
-                            )}
-                            <p className="font-bold text-lg">
-                              {eligibility.isEligible ? "Likely Eligible" : "Not Eligible"}
-                            </p>
-                          </div>
+                            );
+                          })()}
                           
                           <p className="text-sm text-stone-700 leading-relaxed">
                             {eligibility.reasoning}
                           </p>
+
+                          {eligibility.verdict === "needs_details" && missingProfileFields(profile).length > 0 && (
+                            <div className="bg-white p-4 rounded-xl border border-amber-200">
+                              <p className="text-sm font-bold text-amber-900 mb-2">Add these details for a clearer answer:</p>
+                              <ul className="flex flex-wrap gap-2 mb-3">
+                                {missingProfileFields(profile).map((field) => (
+                                  <li key={field} className="text-xs bg-amber-50 text-amber-800 border border-amber-200 px-2 py-1 rounded-md">{field}</li>
+                                ))}
+                              </ul>
+                              <button
+                                onClick={() => setView("profile")}
+                                className="bg-amber-600 text-white px-4 py-2 rounded-xl text-sm font-bold hover:bg-amber-700 transition-colors flex items-center gap-2"
+                              >
+                                Complete your profile <ArrowRight className="w-4 h-4" />
+                              </button>
+                            </div>
+                          )}
 
                           {eligibility.missingRequirements.length > 0 && (
                             <div className="bg-white/50 p-3 rounded-xl">
@@ -634,7 +654,7 @@ export default function App() {
                       ) : null}
                     </div>
 
-                    {!isAnalyzing && eligibility?.isEligible && (
+                    {!isAnalyzing && eligibility && eligibility.verdict !== "likely_not_eligible" && (
                       <section className="bg-white p-6 rounded-3xl border border-stone-100 shadow-sm">
                         <h3 className="font-bold flex items-center gap-2 mb-4">
                           <FileText className="w-5 h-5 text-emerald-600" /> Document Checklist

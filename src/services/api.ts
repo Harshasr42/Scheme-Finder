@@ -6,9 +6,9 @@ import type {
   SearchResult,
 } from "../../shared/schemas";
 
-export type { EligibilityResult, Scheme, SearchResult, UserProfile } from "../../shared/schemas";
+export type { EligibilityResult, Scheme, SearchResult, UserProfile, Verdict } from "../../shared/schemas";
 
-const CACHE_PREFIX = "yojanasetu:v2:"; // bump when response shapes change
+const CACHE_PREFIX = "yojanasetu:v3:"; // bump when response shapes change
 
 // Per-tab cache so revisiting a scheme or repeating a search is instant and costs no API call.
 function readCache<T>(key: string): T | undefined {

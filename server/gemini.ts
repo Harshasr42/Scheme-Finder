@@ -1,12 +1,14 @@
 import { GoogleGenAI, Type } from "@google/genai";
 import {
   EligibilityResultSchema,
+  VERDICTS,
   SchemeSchema,
   type EligibilityResult,
   type Scheme,
   type SearchResult,
   type UserProfile,
 } from "../shared/schemas.js";
+import { missingProfileFields } from "../shared/profile.js";
 import { buildEligibilityPrompt, buildSearchPrompt } from "./prompts.js";
 import { extractJson, officialGovUrl, sanitizeUrl, schemeId } from "./sanitize.js";
 
@@ -124,17 +126,25 @@ export async function analyzeEligibility(profile: UserProfile, scheme: Scheme, l
       responseSchema: {
         type: Type.OBJECT,
         properties: {
-          isEligible: { type: Type.BOOLEAN },
+          verdict: { type: Type.STRING, enum: [...VERDICTS] },
           reasoning: { type: Type.STRING },
           simplifiedExplanation: { type: Type.STRING },
           missingRequirements: stringArray,
           documentChecklist: stringArray,
         },
-        required: ["isEligible", "reasoning", "simplifiedExplanation", "missingRequirements", "documentChecklist"],
+        required: ["verdict", "reasoning", "simplifiedExplanation", "missingRequirements", "documentChecklist"],
       },
     },
   });
 
-  // Throws if the model returned something malformed: surfaced as an error, never as "Not Eligible".
-  return EligibilityResultSchema.parse(extractJson(response.text ?? ""));
+  // Throws if the model returned something malformed: surfaced as an error, never as a verdict.
+  return enforceVerdict(EligibilityResultSchema.parse(extractJson(response.text ?? "")), profile);
+}
+
+/** Rule: if any profile field is "not provided", the verdict may never be likely_not_eligible. */
+export function enforceVerdict(result: EligibilityResult, profile: UserProfile): EligibilityResult {
+  if (result.verdict === "likely_not_eligible" && missingProfileFields(profile).length > 0) {
+    return { ...result, verdict: "needs_details" };
+  }
+  return result;
 }

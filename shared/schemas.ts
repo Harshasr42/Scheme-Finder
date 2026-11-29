@@ -30,8 +30,10 @@ export const SchemeSchema = z.object({
   officialLink: text(2048),
 });
 
+export const VERDICTS = ["likely_eligible", "needs_details", "likely_not_eligible"] as const;
+
 export const EligibilityResultSchema = z.object({
-  isEligible: z.boolean(),
+  verdict: z.enum(VERDICTS),
   reasoning: z.string(),
   simplifiedExplanation: z.string(),
   missingRequirements: z.array(z.string()),
@@ -52,6 +54,7 @@ export const EligibilityRequestSchema = z.object({
 export type UserProfile = z.infer<typeof UserProfileSchema>;
 export type Scheme = z.infer<typeof SchemeSchema>;
 export type EligibilityResult = z.infer<typeof EligibilityResultSchema>;
+export type Verdict = (typeof VERDICTS)[number];
 /** `grounded: false` means Google Search was unavailable and results come from the model's own knowledge. */
 export type SearchResult = { schemes: Scheme[]; grounded: boolean };
 export type SearchRequest = z.infer<typeof SearchRequestSchema>;

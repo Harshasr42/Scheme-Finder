@@ -64,9 +64,16 @@ them as "the user", "the applicant" or "the person". In ${language}, use the nat
 If a criterion depends on a profile value that is "${NOT_PROVIDED}", say so plainly (e.g. "You haven't provided your
 income") and list it in missingRequirements as something you still need to confirm.
 
+Verdict, exactly one of:
+- "likely_eligible": every criterion that can be judged from the profile is met. Criteria the profile cannot cover
+  (e.g. land ownership, documents, family details) do NOT change the verdict; list them in missingRequirements.
+- "needs_details": a criterion depends on a profile field whose value is "${NOT_PROVIDED}".
+- "likely_not_eligible": a provided profile value clearly fails a criterion.
+If any profile value is "${NOT_PROVIDED}", never answer "likely_not_eligible"; use "needs_details" instead.
+
 Return a JSON object with the following structure:
 {
-  "isEligible": boolean,
+  "verdict": "likely_eligible" | "needs_details" | "likely_not_eligible",
   "reasoning": "A concise explanation in English of why you are or aren't eligible, written to you.",
   "simplifiedExplanation": "A very simple, clear explanation in ${language} for someone with low digital literacy. Focus on 'What is this?' and 'Can I get it?'.",
   "missingRequirements": ["Each criterion you clearly don't meet or still need to verify, written to you (e.g. 'You need an income certificate...')"],

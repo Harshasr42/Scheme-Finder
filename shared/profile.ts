@@ -5,6 +5,11 @@ export const NOT_PROVIDED = "not provided";
 const yesNo = (value: boolean) => (value ? "Yes" : "No");
 const orNotProvided = (value: string) => value.trim() || NOT_PROVIDED;
 
+/** Labels of profile fields the user hasn't answered, e.g. ["Age", "Annual income"]. */
+export function missingProfileFields(profile: UserProfile): string[] {
+  return describeProfile(profile).filter(([, value]) => value === NOT_PROVIDED).map(([label]) => label);
+}
+
 /**
  * Human-readable profile used both in the model prompt and in the UI, so they always agree.
  * Unanswered fields read "not provided" rather than 0 or blank. A typed income of 0 is a real answer (₹0).
