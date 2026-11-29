@@ -5,7 +5,7 @@ export const NOT_PROVIDED = "not provided";
 const yesNo = (value: boolean) => (value ? "Yes" : "No");
 const orNotProvided = (value: string) => value.trim() || NOT_PROVIDED;
 
-/** Labels of profile fields the user hasn't answered, e.g. ["Age", "Annual income"]. */
+/** Labels of profile fields the user hasn't answered, e.g. ["Age", "Annual family income"]. */
 export function missingProfileFields(profile: UserProfile): string[] {
   return describeProfile(profile).filter(([, value]) => value === NOT_PROVIDED).map(([label]) => label);
 }
@@ -20,7 +20,7 @@ export function describeProfile(profile: UserProfile): Array<[label: string, val
     ["Gender", orNotProvided(profile.gender)],
     ["State", orNotProvided(profile.state)],
     ["Category", orNotProvided(profile.category)],
-    ["Annual income", profile.annualIncome === null ? NOT_PROVIDED : `₹${profile.annualIncome.toLocaleString("en-IN")}`],
+    ["Annual family income", profile.annualIncome === null ? NOT_PROVIDED : `₹${profile.annualIncome.toLocaleString("en-IN")}`],
     ["Occupation", orNotProvided(profile.occupation)],
     ["Student", yesNo(profile.isStudent)],
     ["Farmer", yesNo(profile.isFarmer)],

@@ -87,12 +87,13 @@ export function ProfileView({ profile, onChange, onClear, onDone }: Props) {
           </label>
 
           <NumberField
-            label={<><IndianRupee className="w-4 h-4" /> Annual Income (₹)</>}
+            label={<><IndianRupee className="w-4 h-4" /> Annual family income (₹)</>}
+            hint="Total yearly income of your whole family (parents or guardians included), in rupees."
             value={profile.annualIncome}
             onChange={(annualIncome) => onChange({ annualIncome })}
             min={0}
             max={1_000_000_000}
-            errorText="Enter your yearly income in rupees (0 or more)."
+            errorText="Enter your family's yearly income in rupees (0 or more)."
           />
         </div>
 

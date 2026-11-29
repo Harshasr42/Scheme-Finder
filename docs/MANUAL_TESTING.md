@@ -29,7 +29,7 @@ curl -s -X POST http://localhost:3000/api/search -H "content-type: application/j
 The API returns `verdict`: `likely_eligible` | `needs_details` | `likely_not_eligible`. There is no `isEligible` and no `confidenceScore`.
 - [ ] **Possibly eligible (unverified)** (green): complete profile that meets every criterion, with nothing left under "Needs Verification". AI-only results never show "Likely Eligible".
 - [ ] **Things left to verify**: e.g. a complete farmer profile opening PM-KISAN, where land ownership appears under "Needs Verification", must show **Need More Details**. The server enforces this.
-- [ ] **Need More Details** (amber): leave Income and Occupation blank and open PM-KISAN. The panel lists the missing fields ("Annual income", "Occupation"), and **Complete your profile** opens the profile screen.
+- [ ] **Need More Details** (amber): leave Income and Occupation blank and open PM-KISAN. The panel lists the missing fields ("Annual family income", "Occupation"), and **Complete your profile** opens the profile screen.
 - [ ] **Likely Not Eligible** (red): a complete profile that clearly fails, e.g. occupation "Retired government employee", Farmer off, for PM-KISAN. The words "Not Eligible" never appear on their own.
 - [ ] **The rule**: the same failing profile with Income left blank must show **Need More Details**, never Likely Not Eligible. The server enforces this even if the model disagrees.
 - [ ] The Document Checklist shows for Possibly eligible and Need More Details, and is hidden for Likely Not Eligible.

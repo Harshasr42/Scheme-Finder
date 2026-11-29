@@ -11,7 +11,8 @@ const GUARD =
 const profileBlock = (profile: UserProfile) => {
   const described = sanitizePromptText(JSON.stringify(Object.fromEntries(describeProfile(profile))));
   return `<user_profile>${described}</user_profile>
-A profile value of "${NOT_PROVIDED}" means the person did not answer: never assume a value (such as 0) for it.`;
+A profile value of "${NOT_PROVIDED}" means the person did not answer: never assume a value (such as 0) for it.
+"Annual family income" is the whole family's yearly income: compare it with the scheme's family (or parental) income limit.`;
 };
 
 export function buildSearchPrompt(query: string, profile?: UserProfile, grounded = true): string {
