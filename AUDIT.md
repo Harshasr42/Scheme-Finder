@@ -78,16 +78,22 @@ Major versions are available but **out of scope** for now: `@google/genai` 3.x, 
 
 ## 4. Plan for Phases 2 to 4
 
-> ⚠️ **Decision needed before Phase 2a:** where will it be deployed? The answer decides whether the API proxy is an **Express server** (Render, Railway, Cloud Run, a VPS) or **serverless functions** (Vercel `api/` or Netlify Functions).
+> ✅ **Deployment decision:** Vercel serverless functions in `/api`. There is no Express server, and `express`, `@types/express` and `dotenv` will be removed in 2b.
 
-### Phase 2a: Security and error handling (about 4–5h). Stop for review afterwards.
+### Phase 2a: Security and error handling (about 5–6h). Stop for review afterwards.
 | Task | Findings | Est. |
 |---|---|---|
-| Server-side Gemini proxy (`/api/search`, `/api/eligibility`), key only on the server, `define` removed, Vite dev proxy | H1 | 2h |
-| zod input validation, length limits, delimited prompts, basic rate limit | M1 | 1h |
-| Typed `Result` from the service layer; UI error states with Retry (no more fake "Not Eligible") | H2 | 1h |
+| Thin Vercel handlers `api/search.ts` and `api/eligibility.ts`. The logic lives in shared, testable modules under `server/`: zod schemas, prompt builders (delimited and length-limited user input), the Gemini client, and URL sanitizing. Handlers only parse, call and map to HTTP status. | H1, M1, M2 | 2.5h |
+| `GEMINI_API_KEY` is read only server-side through `process.env` (never `VITE_`). The `define()` is removed from `vite.config.ts`. A build-time canary check confirms the key is gone from `dist/`. `GEMINI_MODEL` env var, default `gemini-3-flash-preview`. | H1, L2 | 0.5h |
+| `vercel.json`: SPA rewrite (all non-`/api` paths → `/index.html`) and `functions: { "api/*.ts": { maxDuration: 60 } }`. 60s is under the Hobby cap of 300s (Fluid compute default and maximum). Pro allows up to 800s. | — | 0.25h |
+| Local dev: one command (`npm run dev` → `vercel dev`, which serves Vite and `/api` together). Documented in the README with a deployment checklist. | — | 0.5h |
+| Client: the service layer calls `/api/*` and returns a typed `Result`. The UI shows error states with Retry, with no more fake "Not Eligible". | H2 | 1h |
+| Caching and rate limiting: **pending your decision** (Upstash Redis, or a client-side `sessionStorage` cache only). | M6 | 0.5–1h |
 | Gender field and corrected completeness logic | H3 | 0.5h |
 | `npm audit fix` and the Vite security bump | H4 | 0.25h |
+| `.env.example` rewritten (`GEMINI_API_KEY`, `GEMINI_MODEL`, and optional `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN`) | L5 | 0.1h |
+
+**Deployment checklist (it also goes in the README):** 1) Import the GitHub repo in Vercel (framework preset: Vite). 2) Under Project → Settings → Environment Variables, add `GEMINI_API_KEY` (and optionally `GEMINI_MODEL` and the Upstash variables). 3) Deploy, then smoke-test `/api/search`. 4) Optional: set a quota cap on the key in Google AI Studio or Cloud as a backstop.
 
 ### Phase 2b: Refactor and clean up (about 4–5h)
 | Task | Findings | Est. |
