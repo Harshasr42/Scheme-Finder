@@ -148,7 +148,6 @@ export async function analyzeEligibility(profile: UserProfile, scheme: Scheme, l
  */
 export function enforceVerdict(result: EligibilityResult, profile: UserProfile): EligibilityResult {
   const unconfirmed =
-    missingProfileFields(profile).length > 0 ||
-    (result.verdict === "likely_eligible" && result.missingRequirements.length > 0);
+    missingProfileFields(profile).length > 0 || (result.verdict === "likely_eligible" && result.missingRequirements.length > 0);
   return unconfirmed ? { ...result, verdict: "needs_details" } : result;
 }

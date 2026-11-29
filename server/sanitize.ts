@@ -24,7 +24,10 @@ export function sanitizePromptText(value: string): string {
 
 /** Stable, URL-safe id derived from a scheme's name and level. */
 export function schemeId(name: string, level: string): string {
-  const slug = `${level}-${name}`.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const slug = `${level}-${name}`
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
   return slug.slice(0, 120) || "scheme";
 }
 

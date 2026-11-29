@@ -46,7 +46,12 @@ export function SchemeDetailView({ scheme, grounded, profile, language, check, o
         <ul className="flex flex-wrap gap-x-5 gap-y-2">
           {links.map((link) => (
             <li key={link.href}>
-              <a href={link.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 font-semibold text-brand underline underline-offset-2 hover:text-brand-hover">
+              <a
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 font-semibold text-brand underline underline-offset-2 hover:text-brand-hover"
+              >
                 {link.label} <ExternalLink className="size-4" aria-hidden />
               </a>
             </li>
@@ -102,7 +107,9 @@ export function SchemeDetailView({ scheme, grounded, profile, language, check, o
         </ul>
       </section>
 
-      {!isAnalyzing && result && result.verdict !== "likely_not_eligible" && <DocumentChecklist documents={result.documentChecklist} links={links} />}
+      {!isAnalyzing && result && result.verdict !== "likely_not_eligible" && (
+        <DocumentChecklist documents={result.documentChecklist} links={links} />
+      )}
     </article>
   );
 }

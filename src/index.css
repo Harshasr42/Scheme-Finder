@@ -71,9 +71,10 @@
 }
 @theme inline {
   /* One family for every script, so English, Hindi and Kannada share one rhythm. */
-  --font-sans: "Noto Sans", "Noto Sans Devanagari", "Noto Sans Kannada", "Noto Sans Bengali", "Noto Sans Tamil",
-    "Noto Sans Telugu", "Noto Sans Gujarati", "Noto Sans Gurmukhi", "Noto Sans Oriya", "Noto Sans Malayalam",
-    "Noto Nastaliq Urdu", ui-sans-serif, system-ui, sans-serif;
+  --font-sans:
+    "Noto Sans", "Noto Sans Devanagari", "Noto Sans Kannada", "Noto Sans Bengali", "Noto Sans Tamil", "Noto Sans Telugu",
+    "Noto Sans Gujarati", "Noto Sans Gurmukhi", "Noto Sans Oriya", "Noto Sans Malayalam", "Noto Nastaliq Urdu", ui-sans-serif, system-ui,
+    sans-serif;
 
   --color-paper: var(--paper);
   --color-surface: var(--surface);
@@ -135,7 +136,16 @@
     line-height: 1.6;
   }
   /* Indic and Nastaliq scripts have tall ascenders, matras and stacked conjuncts. */
-  :lang(hi), :lang(mr), :lang(kn), :lang(bn), :lang(ta), :lang(te), :lang(gu), :lang(pa), :lang(or), :lang(ml) {
+  :lang(hi),
+  :lang(mr),
+  :lang(kn),
+  :lang(bn),
+  :lang(ta),
+  :lang(te),
+  :lang(gu),
+  :lang(pa),
+  :lang(or),
+  :lang(ml) {
     line-height: 1.75;
     /* Indic glyphs render smaller than Latin at the same size, so their text never goes below 14px:
        the token covers text-xs inside, max() covers size inherited from a smaller parent. */
@@ -145,7 +155,9 @@
   :lang(ur) {
     line-height: 2.1;
   }
-  h1, h2, h3 {
+  h1,
+  h2,
+  h3 {
     font-weight: 650;
     letter-spacing: -0.01em;
     text-wrap: balance;
@@ -155,7 +167,9 @@
     outline-offset: 2px;
   }
   @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
+    *,
+    *::before,
+    *::after {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;

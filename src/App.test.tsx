@@ -81,7 +81,10 @@ describe("home → results → scheme page", () => {
   });
 
   it("never shows an eligibility error as a verdict", async () => {
-    mockApi({ "/api/search": [ok({ schemes: [scheme], grounded: true })], "/api/eligibility": [fail("The AI service couldn't complete this request.")] });
+    mockApi({
+      "/api/search": [ok({ schemes: [scheme], grounded: true })],
+      "/api/eligibility": [fail("The AI service couldn't complete this request.")],
+    });
     await searchFromHome("post matric");
     await userEvent.click(await screen.findByRole("button", { name: /Mock Post Matric Scholarship/ }));
 

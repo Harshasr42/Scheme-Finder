@@ -3,11 +3,23 @@ import type { EligibilityResult, UserProfile } from "../shared/schemas";
 import { enforceVerdict } from "./gemini";
 
 const profile: UserProfile = {
-  age: 19, gender: "Female", state: "Karnataka", category: "SC", annualIncome: 0,
-  occupation: "Student", isStudent: true, isFarmer: false, isPWD: false, isBPL: false,
+  age: 19,
+  gender: "Female",
+  state: "Karnataka",
+  category: "SC",
+  annualIncome: 0,
+  occupation: "Student",
+  isStudent: true,
+  isFarmer: false,
+  isPWD: false,
+  isBPL: false,
 };
 const result = (verdict: EligibilityResult["verdict"], missingRequirements: string[] = []): EligibilityResult => ({
-  verdict, reasoning: "", simplifiedExplanation: "", missingRequirements, documentChecklist: [],
+  verdict,
+  reasoning: "",
+  simplifiedExplanation: "",
+  missingRequirements,
+  documentChecklist: [],
 });
 
 describe("enforceVerdict (unverified AI results)", () => {

@@ -22,7 +22,7 @@ export function useEligibility() {
     setState(
       result.ok
         ? { result: result.data, isAnalyzing: false, error: null }
-        : { result: null, isAnalyzing: false, error: result.error.message }
+        : { result: null, isAnalyzing: false, error: result.error.message },
     );
   }, []);
 

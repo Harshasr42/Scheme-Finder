@@ -28,7 +28,9 @@ describe("VerdictBadge", () => {
 describe("NumberField", () => {
   it("shows an error and reports null for an out-of-range value, then the number once valid", async () => {
     const onChange = vi.fn();
-    render(<NumberField label="Age" value={null} onChange={onChange} min={1} max={120} integer errorText="Enter your age in whole years." />);
+    render(
+      <NumberField label="Age" value={null} onChange={onChange} min={1} max={120} integer errorText="Enter your age in whole years." />,
+    );
     const input = screen.getByLabelText("Age");
 
     await userEvent.type(input, "200");

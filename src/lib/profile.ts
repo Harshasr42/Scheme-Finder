@@ -3,7 +3,8 @@ import { CATEGORIES, GENDERS, STATES } from "../../shared/constants";
 import { INITIAL_PROFILE } from "../constants";
 import type { UserProfile } from "../services/api";
 
-const oneOf = <T extends string>(list: readonly T[], v: unknown): v is T => typeof v === "string" && (list as readonly string[]).includes(v);
+const oneOf = <T extends string>(list: readonly T[], v: unknown): v is T =>
+  typeof v === "string" && (list as readonly string[]).includes(v);
 const numberOrNull = (v: unknown, max: number) => v === null || (typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= max);
 
 /**
@@ -19,7 +20,8 @@ export function parseStoredProfile(raw: unknown): UserProfile {
     (p.state === "" || oneOf(STATES, p.state)) &&
     (p.category === "" || oneOf(CATEGORIES, p.category)) &&
     numberOrNull(p.annualIncome, 1_000_000_000) &&
-    typeof p.occupation === "string" && p.occupation.length <= 100 &&
+    typeof p.occupation === "string" &&
+    p.occupation.length <= 100 &&
     [p.isStudent, p.isFarmer, p.isPWD, p.isBPL].every((b) => typeof b === "boolean");
   if (!valid) return INITIAL_PROFILE;
   // Copy only known keys, so stray stored fields never reach the API.

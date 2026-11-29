@@ -31,7 +31,6 @@ function postJson<T>(path: string, body: unknown): Promise<ApiResult<T>> {
 }
 
 async function send<T>(path: string, body: unknown, cacheKey: string): Promise<ApiResult<T>> {
-
   let response: Response;
   try {
     response = await fetch(path, {

@@ -26,6 +26,7 @@ export function NumberField({ label, value, onChange, min, max, integer = false,
   // Follow outside changes (e.g. "Clear saved details") without wiping invalid text the user is fixing.
   useEffect(() => {
     if (value !== parsed && !(value === null && invalid)) setText(value === null ? "" : String(value));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only an outside change of value should reset the text
   }, [value]);
 
   return (

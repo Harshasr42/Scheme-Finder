@@ -4,8 +4,16 @@ import { EMPTY_STUDENT } from "./studentOptions";
 import type { UserProfile } from "./schemas";
 
 const complete: UserProfile = {
-  age: 19, gender: "Female", state: "Karnataka", category: "SC", annualIncome: 120000,
-  occupation: "Student", isStudent: true, isFarmer: false, isPWD: false, isBPL: false,
+  age: 19,
+  gender: "Female",
+  state: "Karnataka",
+  category: "SC",
+  annualIncome: 120000,
+  occupation: "Student",
+  isStudent: true,
+  isFarmer: false,
+  isPWD: false,
+  isBPL: false,
 };
 const value = (p: UserProfile, label: string) => describeProfile(p).find(([l]) => l === label)?.[1];
 
@@ -33,7 +41,17 @@ describe("missingProfileFields", () => {
 
 describe("toMatchProfile", () => {
   it("passes only real answers to the matcher", () => {
-    const m = toMatchProfile({ ...complete, state: "", gender: "Prefer not to say", annualIncome: 0 }, { ...EMPTY_STUDENT, minority: "none" });
-    expect(m).toMatchObject({ state_of_domicile: null, gender: null, family_income: 0, category: "SC", minority: "none", level_of_study: null });
+    const m = toMatchProfile(
+      { ...complete, state: "", gender: "Prefer not to say", annualIncome: 0 },
+      { ...EMPTY_STUDENT, minority: "none" },
+    );
+    expect(m).toMatchObject({
+      state_of_domicile: null,
+      gender: null,
+      family_income: 0,
+      category: "SC",
+      minority: "none",
+      level_of_study: null,
+    });
   });
 });

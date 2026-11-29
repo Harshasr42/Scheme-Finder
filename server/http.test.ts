@@ -5,10 +5,12 @@ import eligibilityHandler from "../api/eligibility";
 import { normalizeSchemes } from "./gemini";
 import { handleJsonPost, NotFoundError } from "./http";
 
-const post = (body: string, method = "POST") => new Request("http://localhost/api/x", { method, body: method === "GET" ? undefined : body });
+const post = (body: string, method = "POST") =>
+  new Request("http://localhost/api/x", { method, body: method === "GET" ? undefined : body });
 const json = async (response: Response) => ({ status: response.status, body: await response.json() });
 const schema = z.object({ query: z.string().max(10) });
-const run = (fn: () => Promise<unknown>) => (request: Request) => handleJsonPost(request, { route: "test", perMinute: 10, schema, run: fn });
+const run = (fn: () => Promise<unknown>) => (request: Request) =>
+  handleJsonPost(request, { route: "test", perMinute: 10, schema, run: fn });
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -45,7 +47,10 @@ describe("handleJsonPost (shared /api pipeline)", () => {
     const response = await run(async () => {
       throw new NotFoundError("No verified scheme with that id.");
     })(post('{"query":"hi"}'));
-    expect(await json(response)).toEqual({ status: 404, body: { ok: false, error: { code: "NOT_FOUND", message: "No verified scheme with that id." } } });
+    expect(await json(response)).toEqual({
+      status: 404,
+      body: { ok: false, error: { code: "NOT_FOUND", message: "No verified scheme with that id." } },
+    });
   });
 
   it("maps an upstream 429 to a busy message and never logs the API key", async () => {
@@ -54,7 +59,10 @@ describe("handleJsonPost (shared /api pipeline)", () => {
     const response = await run(async () => {
       throw Object.assign(new Error("quota exceeded for key AIzaTESTKEY_abcdefghijklmnopqrstu"), { status: 429 });
     })(post('{"query":"hi"}'));
-    expect(await json(response)).toMatchObject({ status: 502, body: { error: { code: "UPSTREAM_ERROR", message: expect.stringMatching(/busy/) } } });
+    expect(await json(response)).toMatchObject({
+      status: 502,
+      body: { error: { code: "UPSTREAM_ERROR", message: expect.stringMatching(/busy/) } },
+    });
     const logged = log.mock.calls.flat().join(" ");
     expect(logged).toContain("[REDACTED]");
     expect(logged).not.toContain("AIzaTESTKEY");
@@ -74,7 +82,9 @@ describe("API handlers without a Gemini key", () => {
   it("/api/search returns 500 CONFIG_ERROR instead of crashing", async () => {
     vi.stubEnv("GEMINI_API_KEY", "");
     vi.spyOn(console, "error").mockImplementation(() => {});
-    const response = await searchHandler.fetch(new Request("http://localhost/api/search", { method: "POST", body: '{"query":"post matric"}' }));
+    const response = await searchHandler.fetch(
+      new Request("http://localhost/api/search", { method: "POST", body: '{"query":"post matric"}' }),
+    );
     expect(await json(response)).toMatchObject({ status: 500, body: { ok: false, error: { code: "CONFIG_ERROR" } } });
   });
 

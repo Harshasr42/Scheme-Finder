@@ -23,7 +23,13 @@ const geminiGenerate: Generate = async (prompt) => {
       responseMimeType: "application/json",
       responseSchema: {
         type: Type.OBJECT,
-        properties: { summary: { type: Type.STRING }, reasons: stringArray, benefits: stringArray, documents: stringArray, how_to_apply: stringArray },
+        properties: {
+          summary: { type: Type.STRING },
+          reasons: stringArray,
+          benefits: stringArray,
+          documents: stringArray,
+          how_to_apply: stringArray,
+        },
         required: ["summary", "reasons", "benefits", "documents", "how_to_apply"],
       },
     },
@@ -76,7 +82,11 @@ export function checkAiText(raw: string, payload: ReturnType<typeof verifiedPayl
 }
 
 /** Explains an approved record, looked up by id on the server; the client never supplies scheme facts. */
-export async function explainScheme(input: ExplainInput, records: readonly SchemeRecord[] = VERIFIED_SCHEMES, generate: Generate = geminiGenerate): Promise<ExplainResult> {
+export async function explainScheme(
+  input: ExplainInput,
+  records: readonly SchemeRecord[] = VERIFIED_SCHEMES,
+  generate: Generate = geminiGenerate,
+): Promise<ExplainResult> {
   const record = records.find((r) => r.id === input.schemeId);
   if (!record) throw new NotFoundError("This scheme isn't in the verified list.");
 

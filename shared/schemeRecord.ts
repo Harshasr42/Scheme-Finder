@@ -43,7 +43,10 @@ export const RulesSchema = z
 
 export const SchemeRecordSchema = z
   .object({
-    id: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "lowercase letters, digits and single hyphens only (no dots)").max(80),
+    id: z
+      .string()
+      .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "lowercase letters, digits and single hyphens only (no dots)")
+      .max(80),
     name: text,
     level: z.enum(["central", "state"]),
     state: z.enum(STATES).nullable(),
@@ -52,7 +55,10 @@ export const SchemeRecordSchema = z
     official_url: httpsUrl.nullable(),
     guideline_url: httpsUrl.nullable(),
     source_url: httpsUrl,
-    academic_year: z.string().regex(/^\d{4}-\d{2}$/, "e.g. 2026-27").nullable(),
+    academic_year: z
+      .string()
+      .regex(/^\d{4}-\d{2}$/, "e.g. 2026-27")
+      .nullable(),
     fresh_or_renewal: z.enum(["fresh", "renewal", "both"]).nullable(),
     application_open: isoDate.nullable(),
     application_deadline: isoDate.nullable(),

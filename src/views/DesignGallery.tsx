@@ -20,9 +20,25 @@ import { useTheme } from "../hooks/useTheme";
 // Scheme data here is the invented test fixture, never real scheme facts.
 
 const SWATCHES = [
-  "paper", "surface", "surface-sunk", "ink", "ink-muted", "ink-faint", "line", "line-strong",
-  "brand", "brand-hover", "brand-soft", "highlight", "highlight-soft",
-  "ok", "ok-soft", "warn", "warn-soft", "danger", "danger-soft",
+  "paper",
+  "surface",
+  "surface-sunk",
+  "ink",
+  "ink-muted",
+  "ink-faint",
+  "line",
+  "line-strong",
+  "brand",
+  "brand-hover",
+  "brand-soft",
+  "highlight",
+  "highlight-soft",
+  "ok",
+  "ok-soft",
+  "warn",
+  "warn-soft",
+  "danger",
+  "danger-soft",
 ];
 
 const addDays = (iso: string, days: number) => {
@@ -77,22 +93,28 @@ export default function DesignGallery() {
           <p className="text-xl font-semibold">Who can apply</p>
           <p className="text-lg font-semibold">Documents you need</p>
           <p className="max-w-prose">
-            Body text. Family income must not exceed ₹2,50,000 a year. Every rule on this page is copied from the
-            official guidelines, with the date it was last checked.
+            Body text. Family income must not exceed ₹2,50,000 a year. Every rule on this page is copied from the official guidelines, with
+            the date it was last checked.
           </p>
           <p className="text-sm text-ink-muted">Small text for hints and secondary details.</p>
           <p className="text-xs text-ink-muted">Extra small text for captions.</p>
         </div>
         <div className="space-y-2 rounded-panel border border-line bg-surface p-4">
-          <p lang="hi" className="text-xl font-semibold">छात्रवृत्ति खोजें</p>
+          <p lang="hi" className="text-xl font-semibold">
+            छात्रवृत्ति खोजें
+          </p>
           <p lang="hi">आवेदन करने से पहले आधिकारिक पोर्टल पर अंतिम तिथि और पात्रता की पुष्टि करें।</p>
-          <p lang="kn" className="text-xl font-semibold">ವಿದ್ಯಾರ್ಥಿವೇತನ ಹುಡುಕಿ</p>
+          <p lang="kn" className="text-xl font-semibold">
+            ವಿದ್ಯಾರ್ಥಿವೇತನ ಹುಡುಕಿ
+          </p>
           <p lang="kn">ಅರ್ಜಿ ಸಲ್ಲಿಸುವ ಮೊದಲು ಅಧಿಕೃತ ಪೋರ್ಟಲ್‌ನಲ್ಲಿ ಕೊನೆಯ ದಿನಾಂಕ ಮತ್ತು ಅರ್ಹತೆಯನ್ನು ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಿ.</p>
         </div>
         <div className="space-y-2 rounded-panel border border-line bg-surface p-4">
           {(["text-xs", "text-sm", "text-base"] as const).map((size) => (
             <div key={size} className={size}>
-              <p className="text-ink-muted">{size === "text-xs" ? "13px (badges, captions)" : size === "text-sm" ? "15px (hints, small body)" : "16px (body)"}</p>
+              <p className="text-ink-muted">
+                {size === "text-xs" ? "13px (badges, captions)" : size === "text-sm" ? "15px (hints, small body)" : "16px (body)"}
+              </p>
               <p lang="hi">पारिवारिक आय ₹2,50,000 से अधिक नहीं होनी चाहिए।</p>
               <p lang="kn">ಕುಟುಂಬದ ಆದಾಯ ₹2,50,000 ಮೀರಬಾರದು.</p>
             </div>
@@ -107,11 +129,15 @@ export default function DesignGallery() {
           <Button variant="quiet">Show all documents</Button>
           <Button variant="danger">Clear saved details</Button>
           <Button disabled>Disabled</Button>
-          <Button variant="secondary" disabled>Disabled secondary</Button>
+          <Button variant="secondary" disabled>
+            Disabled secondary
+          </Button>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button size="sm">Small primary</Button>
-          <Button size="sm" variant="secondary">Small secondary</Button>
+          <Button size="sm" variant="secondary">
+            Small secondary
+          </Button>
         </div>
       </Section>
 
@@ -134,7 +160,14 @@ export default function DesignGallery() {
           error={/^\d*$/.test(income) ? undefined : "Enter a whole number of rupees, like 180000."}
         >
           {({ id, describedBy, invalid }) => (
-            <Input id={id} inputMode="numeric" aria-describedby={describedBy} aria-invalid={invalid} value={income} onChange={(e) => setIncome(e.target.value)} />
+            <Input
+              id={id}
+              inputMode="numeric"
+              aria-describedby={describedBy}
+              aria-invalid={invalid}
+              value={income}
+              onChange={(e) => setIncome(e.target.value)}
+            />
           )}
         </Field>
         <Card className="py-1 sm:py-1">
@@ -191,7 +224,11 @@ export default function DesignGallery() {
           <SchemeCardSkeleton />
           <Skeleton className="h-4 w-1/2" />
         </div>
-        <ErrorState title="Couldn't load schemes" message="The search service didn't respond. Check your connection and try again." onRetry={() => {}} />
+        <ErrorState
+          title="Couldn't load schemes"
+          message="The search service didn't respond. Check your connection and try again."
+          onRetry={() => {}}
+        />
         <EmptyState icon={SearchX} title="No schemes match “nursing diploma”" action={<Button variant="secondary">Clear search</Button>}>
           Try a shorter search, or add your course and state to your details.
         </EmptyState>

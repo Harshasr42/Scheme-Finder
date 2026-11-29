@@ -25,7 +25,9 @@ describe("parseStoredStudent", () => {
 
 describe("parseStoredConfirmations", () => {
   it("keeps boolean answers under valid ids and drops the rest", () => {
-    expect(parseStoredConfirmations({ "nsp-x": { recognised: true, bad: "yes" }, "Bad.Id": { a: true }, empty: {} })).toEqual({ "nsp-x": { recognised: true } });
+    expect(parseStoredConfirmations({ "nsp-x": { recognised: true, bad: "yes" }, "Bad.Id": { a: true }, empty: {} })).toEqual({
+      "nsp-x": { recognised: true },
+    });
     expect(parseStoredConfirmations([1, 2])).toEqual({});
   });
 });

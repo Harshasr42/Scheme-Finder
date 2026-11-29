@@ -46,16 +46,37 @@ export type Reason = {
 export type MatchResult = { verdict: Verdict; reasons: Reason[]; missingFields: ProfileField[] };
 
 export const EMPTY_MATCH_PROFILE: MatchProfile = {
-  level_of_study: null, course: null, mode: null, state_of_domicile: null, state_of_study: null,
-  previous_marks_pct: null, category: null, minority: null, gender: null, disability_pct: null,
-  family_income: null, parent_occupation: null, institution_type: null, other_scholarship: null,
+  level_of_study: null,
+  course: null,
+  mode: null,
+  state_of_domicile: null,
+  state_of_study: null,
+  previous_marks_pct: null,
+  category: null,
+  minority: null,
+  gender: null,
+  disability_pct: null,
+  family_income: null,
+  parent_occupation: null,
+  institution_type: null,
+  other_scholarship: null,
 };
 
 const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 const list = (items: readonly string[]) => items.join(", ");
 const yours = (v: unknown) => (v === null ? "Not answered yet." : `Yours: ${v}.`);
 
-type ListRule = "level_of_study" | "course" | "mode" | "state_of_domicile" | "state_of_study" | "category" | "minority" | "gender" | "parent_occupation" | "institution_type";
+type ListRule =
+  | "level_of_study"
+  | "course"
+  | "mode"
+  | "state_of_domicile"
+  | "state_of_study"
+  | "category"
+  | "minority"
+  | "gender"
+  | "parent_occupation"
+  | "institution_type";
 
 // Rule key → the profile field it reads, and how to describe it.
 const LIST_RULES: Record<ListRule, { field: ProfileField; label: string; show?: (v: string) => string }> = {
@@ -79,7 +100,14 @@ function statusOf(value: unknown, passes: () => boolean): RuleStatus {
 export function evaluateRules(rules: SchemeRules, p: MatchProfile, confirmations: Confirmations = {}): Reason[] {
   const reasons: Reason[] = [];
   const add = (rule: string, r: { mandatory: boolean; source_quote: string }, status: RuleStatus, text: string, field?: ProfileField) =>
-    reasons.push({ rule, status, mandatory: r.mandatory, text, source_quote: r.source_quote, ...(status === "missing" && field ? { field } : {}) });
+    reasons.push({
+      rule,
+      status,
+      mandatory: r.mandatory,
+      text,
+      source_quote: r.source_quote,
+      ...(status === "missing" && field ? { field } : {}),
+    });
 
   for (const key of Object.keys(LIST_RULES) as ListRule[]) {
     const r = rules[key];
@@ -87,32 +115,62 @@ export function evaluateRules(rules: SchemeRules, p: MatchProfile, confirmations
     const { field, label, show = (v: string) => v } = LIST_RULES[key];
     const value = p[field] as string | null;
     const allowed = r.any_of as readonly string[];
-    add(key, r, statusOf(value, () => allowed.includes(value!)), `${label}: ${list(allowed.map(show))}. ${yours(value === null ? null : show(value))}`, field);
+    add(
+      key,
+      r,
+      statusOf(value, () => allowed.includes(value!)),
+      `${label}: ${list(allowed.map(show))}. ${yours(value === null ? null : show(value))}`,
+      field,
+    );
   }
 
   if (rules.min_marks) {
     const r = rules.min_marks;
     const v = p.previous_marks_pct;
-    add("min_marks", r, statusOf(v, () => v! >= r.percent), `At least ${r.percent}% in your previous exam. ${yours(v === null ? null : `${v}%`)}`, "previous_marks_pct");
+    add(
+      "min_marks",
+      r,
+      statusOf(v, () => v! >= r.percent),
+      `At least ${r.percent}% in your previous exam. ${yours(v === null ? null : `${v}%`)}`,
+      "previous_marks_pct",
+    );
   }
 
   if (rules.disability_pct) {
     const r = rules.disability_pct;
     const v = p.disability_pct;
-    add("disability_pct", r, statusOf(v, () => v! >= r.min), `Disability of at least ${r.min}%. ${yours(v === null ? null : `${v}%`)}`, "disability_pct");
+    add(
+      "disability_pct",
+      r,
+      statusOf(v, () => v! >= r.min),
+      `Disability of at least ${r.min}%. ${yours(v === null ? null : `${v}%`)}`,
+      "disability_pct",
+    );
   }
 
   if (rules.family_income_max) {
     const r = rules.family_income_max;
     const v = p.family_income;
     const limit = r.inclusive ? `up to ${inr(r.amount_inr)}` : `below ${inr(r.amount_inr)}`;
-    add("family_income_max", r, statusOf(v, () => (r.inclusive ? v! <= r.amount_inr : v! < r.amount_inr)), `Annual family income ${limit}. ${yours(v === null ? null : inr(v))}`, "family_income");
+    add(
+      "family_income_max",
+      r,
+      statusOf(v, () => (r.inclusive ? v! <= r.amount_inr : v! < r.amount_inr)),
+      `Annual family income ${limit}. ${yours(v === null ? null : inr(v))}`,
+      "family_income",
+    );
   }
 
   if (rules.other_scholarship_allowed && !rules.other_scholarship_allowed.allowed) {
     const r = rules.other_scholarship_allowed;
     const v = p.other_scholarship;
-    add("other_scholarship_allowed", r, statusOf(v, () => v === false), `You can't hold another scholarship at the same time. ${yours(v === null ? null : v ? "you have one" : "you don't have one")}`, "other_scholarship");
+    add(
+      "other_scholarship_allowed",
+      r,
+      statusOf(v, () => v === false),
+      `You can't hold another scholarship at the same time. ${yours(v === null ? null : v ? "you have one" : "you don't have one")}`,
+      "other_scholarship",
+    );
   }
 
   for (const c of rules.other_conditions ?? []) {
@@ -148,7 +206,7 @@ export type DeadlineStatus = "open" | "not_open_yet" | "closed" | "unverified";
  */
 export function deadlineStatus(
   record: Pick<SchemeRecord, "application_open" | "application_deadline" | "deadline_verified_on">,
-  today: string
+  today: string,
 ): DeadlineStatus {
   const { application_open, application_deadline, deadline_verified_on } = record;
   if (!application_deadline || !deadline_verified_on) return "unverified";

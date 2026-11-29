@@ -105,6 +105,4 @@ export type ExplainResult = { verdict: Verdict; language: string; ai: AiText | n
 
 export type ApiErrorCode = "BAD_REQUEST" | "NOT_FOUND" | "RATE_LIMITED" | "UPSTREAM_ERROR" | "CONFIG_ERROR" | "NETWORK_ERROR";
 
-export type ApiResult<T> =
-  | { ok: true; data: T }
-  | { ok: false; error: { code: ApiErrorCode; message: string } };
+export type ApiResult<T> = { ok: true; data: T } | { ok: false; error: { code: ApiErrorCode; message: string } };

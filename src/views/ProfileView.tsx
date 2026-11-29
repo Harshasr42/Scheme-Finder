@@ -86,7 +86,12 @@ export function ProfileView({ profile, student, onChange, onAnswer, onClear, onD
           </Field>
           <Field label="State of domicile" hint="The state you belong to, as on your domicile certificate." className="sm:col-span-2">
             {({ id, describedBy }) => (
-              <Select id={id} aria-describedby={describedBy} value={profile.state} onChange={(e) => onChange({ state: e.target.value as UserProfile["state"] })}>
+              <Select
+                id={id}
+                aria-describedby={describedBy}
+                value={profile.state}
+                onChange={(e) => onChange({ state: e.target.value as UserProfile["state"] })}
+              >
                 <option value="">Not answered</option>
                 {STATES.map((s) => (
                   <option key={s} value={s}>
@@ -109,7 +114,14 @@ export function ProfileView({ profile, student, onChange, onAnswer, onClear, onD
             )}
           </Field>
           <Field label="Occupation">
-            {({ id }) => <Input id={id} value={profile.occupation} onChange={(e) => onChange({ occupation: e.target.value })} placeholder="e.g. student" />}
+            {({ id }) => (
+              <Input
+                id={id}
+                value={profile.occupation}
+                onChange={(e) => onChange({ occupation: e.target.value })}
+                placeholder="e.g. student"
+              />
+            )}
           </Field>
           <div className="sm:col-span-2">
             <NumberField

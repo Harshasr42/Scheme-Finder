@@ -58,6 +58,12 @@ describe("SchemeRecordSchema", () => {
 
 describe("unknownFields", () => {
   it("lists null and empty fields", () => {
-    expect(unknownFields(fixture)).toEqual(["guideline_url", "application_open", "application_deadline", "deadline_verified_on", "grievance_url"]);
+    expect(unknownFields(fixture)).toEqual([
+      "guideline_url",
+      "application_open",
+      "application_deadline",
+      "deadline_verified_on",
+      "grievance_url",
+    ]);
   });
 });

@@ -44,16 +44,14 @@ export default function App() {
 
   const view = route.view;
   const goTo = (next: View) => navigate({ view: next });
-  const selectedScheme =
-    view === "scheme-detail" ? search.schemes.find((s) => s.id === route.schemeId) ?? null : null;
+  const selectedScheme = view === "scheme-detail" ? (search.schemes.find((s) => s.id === route.schemeId) ?? null) : null;
 
   const answer = (patch: AnswerPatch) => {
     if (patch.profile) updateProfile(patch.profile);
     if (patch.student) updateStudent(patch.student);
   };
 
-  const verifiedRecord =
-    view === "verified-detail" ? VERIFIED_SCHEMES.find((r) => r.id === route.schemeId) ?? null : null;
+  const verifiedRecord = view === "verified-detail" ? (VERIFIED_SCHEMES.find((r) => r.id === route.schemeId) ?? null) : null;
 
   // Verified records come first. The AI search runs only when no verified record matches.
   const matchProfile = toMatchProfile(profile, student);
@@ -75,12 +73,14 @@ export default function App() {
   // (that looped expensive calls); the user retries with Search / Try again.
   useEffect(() => {
     if (view === "dashboard" && !search.hasSearched && verifiedHits.length === 0) handleSearch();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once per dashboard visit, not on every keystroke in the search box
   }, [view, search.hasSearched]);
 
   // Analyze whenever a scheme page is shown (click, Back/Forward) or the language changes,
   // since the explanation is generated in the chosen language.
   useEffect(() => {
     if (selectedScheme) eligibility.analyze(profile, selectedScheme, language);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- re-analyse on a new scheme or language only, not on each profile edit
   }, [selectedScheme?.id, language]);
 
   const handleSelectScheme = (scheme: Scheme) => navigate({ view: "scheme-detail", schemeId: scheme.id });

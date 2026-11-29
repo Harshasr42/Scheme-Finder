@@ -15,7 +15,10 @@ const input = (overrides = {}) => ({
 });
 const aiText = (summary: string) =>
   JSON.stringify({ summary, reasons: ["r1", "r2"], benefits: ["b"], documents: ["d"], how_to_apply: ["h"] });
-const returns = (text: string): Generate => async () => text;
+const returns =
+  (text: string): Generate =>
+  async () =>
+    text;
 
 describe("explainScheme (Gemini mocked)", () => {
   it("looks the record up on the server and rejects unknown ids", async () => {

@@ -5,7 +5,11 @@ import type { Verdict } from "./schemas.js";
 export type VerifiedHit = { record: SchemeRecord; verdict: Verdict };
 
 const ORDER: Record<Verdict, number> = { likely_eligible: 0, needs_details: 1, likely_not_eligible: 2 };
-const words = (text: string) => text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 2);
+const words = (text: string) =>
+  text
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter((w) => w.length >= 2);
 
 /**
  * Verified records matching the query: every query word must appear in the name, keywords, ministry,
@@ -15,7 +19,7 @@ export function searchVerified(
   records: readonly SchemeRecord[],
   query: string,
   profile: MatchProfile,
-  confirmations: Record<string, Confirmations> = {}
+  confirmations: Record<string, Confirmations> = {},
 ): VerifiedHit[] {
   const wanted = words(query);
   return records

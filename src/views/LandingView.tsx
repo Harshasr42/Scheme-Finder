@@ -7,7 +7,10 @@ import { Input } from "../components/ui/Field";
 
 const STEPS = [
   { title: "Tell us about your studies", text: "Every question is optional and stays on this device." },
-  { title: "Search for a scholarship", text: "Schemes we've checked against official sources come first. Anything else is marked Not verified." },
+  {
+    title: "Search for a scholarship",
+    text: "Schemes we've checked against official sources come first. Anything else is marked Not verified.",
+  },
   { title: "Check each rule", text: "See which rules you meet, the official wording behind each one, and how to apply." },
 ];
 
@@ -21,8 +24,8 @@ export function LandingView({ onSearch, onStart }: Props) {
         <div className="space-y-5">
           <h1 className="max-w-[16ch] text-2xl font-bold sm:text-3xl">Find scholarships that fit you, and see why.</h1>
           <p className="max-w-prose text-lg text-ink-muted">
-            We check each scholarship's rules against your details. Every rule is copied from the official scheme page,
-            with the date we checked it.
+            We check each scholarship's rules against your details. Every rule is copied from the official scheme page, with the date we
+            checked it.
           </p>
 
           <form
@@ -50,7 +53,11 @@ export function LandingView({ onSearch, onStart }: Props) {
           </form>
           <p className="text-sm text-ink-muted">
             Better matches if you{" "}
-            <button type="button" onClick={onStart} className="font-semibold text-brand underline underline-offset-2 hover:text-brand-hover">
+            <button
+              type="button"
+              onClick={onStart}
+              className="font-semibold text-brand underline underline-offset-2 hover:text-brand-hover"
+            >
               add your details first
             </button>
             .

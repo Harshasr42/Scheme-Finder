@@ -48,15 +48,29 @@ export function NavBar({ view, language, onLanguageChange, onNavigate, theme, on
           </select>
           <ThemeToggle pref={theme} onChange={onThemeChange} />
           {view === "landing" ? (
-            <button type="button" onClick={() => onNavigate("profile")} className={buttonStyles("primary", "sm", "ml-1 hidden sm:inline-flex")}>
+            <button
+              type="button"
+              onClick={() => onNavigate("profile")}
+              className={buttonStyles("primary", "sm", "ml-1 hidden sm:inline-flex")}
+            >
               Get started
             </button>
           ) : (
             <>
-              <a href="#/schemes" className={iconLink(view === "dashboard")} aria-label="Search schemes" aria-current={view === "dashboard" ? "page" : undefined}>
+              <a
+                href="#/schemes"
+                className={iconLink(view === "dashboard")}
+                aria-label="Search schemes"
+                aria-current={view === "dashboard" ? "page" : undefined}
+              >
                 <Search className="size-5" aria-hidden />
               </a>
-              <a href="#/profile" className={iconLink(view === "profile")} aria-label="Your details" aria-current={view === "profile" ? "page" : undefined}>
+              <a
+                href="#/profile"
+                className={iconLink(view === "profile")}
+                aria-label="Your details"
+                aria-current={view === "profile" ? "page" : undefined}
+              >
                 <User className="size-5" aria-hidden />
               </a>
             </>

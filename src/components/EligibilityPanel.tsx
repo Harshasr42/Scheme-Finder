@@ -42,7 +42,10 @@ export function EligibilityPanel({ check, profile, onRetry, onEditProfile }: Pro
   return (
     <section
       aria-labelledby="ai-verdict-heading"
-      className={cn("space-y-4 rounded-panel border p-4 sm:p-5", tone === "neutral" ? "border-line bg-surface" : PANEL[tone as keyof typeof PANEL])}
+      className={cn(
+        "space-y-4 rounded-panel border p-4 sm:p-5",
+        tone === "neutral" ? "border-line bg-surface" : PANEL[tone as keyof typeof PANEL],
+      )}
     >
       <div className="space-y-2">
         <h2 id="ai-verdict-heading" className="text-sm font-semibold text-ink-muted">

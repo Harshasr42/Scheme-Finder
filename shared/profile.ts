@@ -9,7 +9,9 @@ const orNotProvided = (value: string) => value.trim() || NOT_PROVIDED;
 
 /** Labels of profile fields the user hasn't answered, e.g. ["Age", "Annual family income"]. */
 export function missingProfileFields(profile: UserProfile): string[] {
-  return describeProfile(profile).filter(([, value]) => value === NOT_PROVIDED).map(([label]) => label);
+  return describeProfile(profile)
+    .filter(([, value]) => value === NOT_PROVIDED)
+    .map(([label]) => label);
 }
 
 /**

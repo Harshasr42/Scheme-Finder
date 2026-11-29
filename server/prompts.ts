@@ -23,9 +23,11 @@ ${GUARD}
 <user_query>${sanitizePromptText(query) || "Top welfare schemes"}</user_query>
 ${profile ? `Consider this user profile for relevance:\n${profileBlock(profile)}` : ""}
 
-${grounded
-  ? "Use Google Search to find the most up-to-date information."
-  : "Answer from your own knowledge. Only include well-established schemes; if unsure of an official URL, return an empty string for officialLink."}
+${
+  grounded
+    ? "Use Google Search to find the most up-to-date information."
+    : "Answer from your own knowledge. Only include well-established schemes; if unsure of an official URL, return an empty string for officialLink."
+}
 
 Return a list of real schemes. For each scheme, provide:
 - name

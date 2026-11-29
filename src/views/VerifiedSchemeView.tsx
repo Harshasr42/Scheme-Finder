@@ -66,7 +66,9 @@ export function VerifiedSchemeView({ record, answers, confirmations, language, o
   const steps = record.requires_nsp_otr
     ? ["Complete One Time Registration (OTR) on the National Scholarship Portal, if you haven't already.", ...record.how_to_apply]
     : record.how_to_apply;
-  const officialLinks = record.official_url ? [{ href: record.official_url, label: "Official page", applyLabel: "Go to the official portal" }] : [];
+  const officialLinks = record.official_url
+    ? [{ href: record.official_url, label: "Official page", applyLabel: "Go to the official portal" }]
+    : [];
   const portal = record.portal === "other" ? "official" : record.portal;
 
   return (
@@ -102,7 +104,14 @@ export function VerifiedSchemeView({ record, answers, confirmations, language, o
             <ReasonRow key={reason.rule} reason={reason} portal={portal} />
           ))}
         </ul>
-        <MissingDetails record={record} match={match} answers={answers} confirmations={confirmations} onAnswer={onAnswer} onConfirm={onConfirm} />
+        <MissingDetails
+          record={record}
+          match={match}
+          answers={answers}
+          confirmations={confirmations}
+          onAnswer={onAnswer}
+          onConfirm={onConfirm}
+        />
       </section>
 
       {language !== "English" && (
@@ -110,7 +119,9 @@ export function VerifiedSchemeView({ record, answers, confirmations, language, o
           <h2 id="ai-heading" className="flex items-center gap-2 text-lg">
             <Languages className="size-5 text-brand" aria-hidden /> {language} translation
           </h2>
-          <p className="text-sm text-ink-muted">Machine translation of the English text on this page. The English text is the verified original.</p>
+          <p className="text-sm text-ink-muted">
+            Machine translation of the English text on this page. The English text is the verified original.
+          </p>
           {explanation.isLoading ? (
             <div role="status" className="space-y-2">
               <span className="sr-only">Translating</span>
@@ -149,7 +160,10 @@ export function VerifiedSchemeView({ record, answers, confirmations, language, o
           <ol className="space-y-3">
             {steps.map((s, i) => (
               <li key={i} className="flex gap-3">
-                <span aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-full bg-surface-sunk text-sm font-semibold">
+                <span
+                  aria-hidden
+                  className="flex size-7 shrink-0 items-center justify-center rounded-full bg-surface-sunk text-sm font-semibold"
+                >
                   {i + 1}
                 </span>
                 <span className="pt-0.5">{s}</span>

@@ -19,7 +19,9 @@ export function SearchProgress() {
       <div className="flex-1">
         <p className="font-semibold">Searching government schemes…</p>
         <p className="text-sm text-ink-muted">
-          {seconds < SLOW_AFTER_SECONDS ? "This usually takes 10 to 15 seconds." : "Still working. The search service is slower than usual."}
+          {seconds < SLOW_AFTER_SECONDS
+            ? "This usually takes 10 to 15 seconds."
+            : "Still working. The search service is slower than usual."}
         </p>
       </div>
       <span className="text-sm tabular-nums text-ink-muted" aria-hidden>

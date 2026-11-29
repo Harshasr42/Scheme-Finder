@@ -23,9 +23,7 @@ export function YesNo({ value, onChange, clearable = true, labelledBy, described
             onClick={() => onChange(selected && clearable ? null : option)}
             className={cn(
               "min-h-11 min-w-20 rounded-control border px-4 text-base font-semibold transition-colors",
-              selected
-                ? "border-brand bg-brand-soft text-brand-soft-ink"
-                : "border-line-strong bg-surface text-ink hover:bg-surface-sunk",
+              selected ? "border-brand bg-brand-soft text-brand-soft-ink" : "border-line-strong bg-surface text-ink hover:bg-surface-sunk",
             )}
           >
             {option ? "Yes" : "No"}

@@ -37,7 +37,7 @@ export function useSchemeSearch() {
     setState((s) =>
       result.ok
         ? { schemes: result.data.schemes, grounded: result.data.grounded, isLoading: false, error: null, hasSearched: true }
-        : { ...s, schemes: [], isLoading: false, error: result.error.message }
+        : { ...s, schemes: [], isLoading: false, error: result.error.message },
     );
   }, []);
 

@@ -13,7 +13,11 @@ export type LoadResult = { records: SchemeRecord[]; errors: string[] };
 export function loadRecords(): LoadResult {
   const records: SchemeRecord[] = [];
   const errors: string[] = [];
-  const files = existsSync(SCHEMES_DIR) ? readdirSync(SCHEMES_DIR).filter((f) => f.endsWith(".json")).sort() : [];
+  const files = existsSync(SCHEMES_DIR)
+    ? readdirSync(SCHEMES_DIR)
+        .filter((f) => f.endsWith(".json"))
+        .sort()
+    : [];
 
   for (const file of files) {
     let raw: unknown;
@@ -36,7 +40,8 @@ export function loadRecords(): LoadResult {
       } else {
         const source = normalise(readFileSync(sourcePath(record.id), "utf8"));
         for (const quote of ruleQuotes(record)) {
-          if (!source.includes(normalise(quote))) errors.push(`${file}: approved, but this rule quote isn't in the source text: "${quote}"`);
+          if (!source.includes(normalise(quote)))
+            errors.push(`${file}: approved, but this rule quote isn't in the source text: "${quote}"`);
         }
       }
     }

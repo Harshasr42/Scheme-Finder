@@ -30,7 +30,17 @@ type Props = {
 const rowStyles =
   "group flex w-full items-start gap-3 rounded-panel border border-line bg-surface p-4 text-left transition-colors hover:border-line-strong hover:bg-surface-sunk/40 sm:p-5";
 
-export function DashboardView({ completeness, query, onQueryChange, search, onSearch, onSelectScheme, verified, onSelectVerified, onEditProfile }: Props) {
+export function DashboardView({
+  completeness,
+  query,
+  onQueryChange,
+  search,
+  onSearch,
+  onSelectScheme,
+  verified,
+  onSelectVerified,
+  onEditProfile,
+}: Props) {
   const { schemes, isLoading, error, grounded } = search;
   return (
     <div className="space-y-6">
@@ -111,7 +121,15 @@ export function DashboardView({ completeness, query, onQueryChange, search, onSe
           </ul>
         </section>
       ) : search.hasSearched ? (
-        <EmptyState icon={SearchX} title="No schemes found" action={<Button variant="secondary" onClick={onEditProfile}>Add your details</Button>}>
+        <EmptyState
+          icon={SearchX}
+          title="No schemes found"
+          action={
+            <Button variant="secondary" onClick={onEditProfile}>
+              Add your details
+            </Button>
+          }
+        >
           Try a shorter search, like “post matric” or “disability”, or add your course and state.
         </EmptyState>
       ) : null}

@@ -10,6 +10,12 @@ export default {
       perMinute: 20,
       schema: ExplainRequestSchema,
       // Rejected AI text isn't cached, so the next request tries again.
-      run: (input) => cached("explain", input, () => explainScheme(input), (result) => result.ai !== null),
+      run: (input) =>
+        cached(
+          "explain",
+          input,
+          () => explainScheme(input),
+          (result) => result.ai !== null,
+        ),
     }),
 };

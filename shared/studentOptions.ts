@@ -4,17 +4,7 @@ import type { STATES } from "./constants.js";
 // so the browser can import it. These are a neutral taxonomy, not scheme facts: add a value only when a
 // verified record needs it, and keep the key stable once records use it.
 
-export const LEVELS_OF_STUDY = [
-  "class_1_5",
-  "class_6_8",
-  "class_9_10",
-  "class_11_12",
-  "iti",
-  "diploma",
-  "ug",
-  "pg",
-  "mphil_phd",
-] as const;
+export const LEVELS_OF_STUDY = ["class_1_5", "class_6_8", "class_9_10", "class_11_12", "iti", "diploma", "ug", "pg", "mphil_phd"] as const;
 
 export const STUDY_MODES = ["regular", "distance"] as const;
 
@@ -66,7 +56,17 @@ export type StudentDetails = {
 };
 
 export const EMPTY_STUDENT: StudentDetails = {
-  level_of_study: null, course: null, year_of_study: null, mode: null, state_of_study: null,
-  previous_marks_pct: null, minority: null, disability_pct: null, parent_occupation: null,
-  institution_type: null, hosteller: null, other_scholarship: null, aadhaar_bank_linked: null,
+  level_of_study: null,
+  course: null,
+  year_of_study: null,
+  mode: null,
+  state_of_study: null,
+  previous_marks_pct: null,
+  minority: null,
+  disability_pct: null,
+  parent_occupation: null,
+  institution_type: null,
+  hosteller: null,
+  other_scholarship: null,
+  aadhaar_bank_linked: null,
 };

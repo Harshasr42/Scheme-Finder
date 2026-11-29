@@ -19,7 +19,14 @@ const record: SchemeRecord = {
   how_to_apply: ["Apply on the portal.", "Upload your documents.", "Get your application verified by your institution."],
   rules: {
     ...fixture.rules,
-    other_conditions: [{ id: "regular_course", mandatory: true, text: "You study the course full time.", source_quote: "Students in full time courses only." }],
+    other_conditions: [
+      {
+        id: "regular_course",
+        mandatory: true,
+        text: "You study the course full time.",
+        source_quote: "Students in full time courses only.",
+      },
+    ],
   },
 };
 
@@ -31,7 +38,14 @@ export default function VerifiedPreview() {
   const [confirmations, setConfirmations] = useState<Record<string, boolean>>({});
   return (
     <div className="min-h-screen">
-      <NavBar view="verified-detail" language={language} onLanguageChange={setLanguage} onNavigate={() => {}} theme={theme.pref} onThemeChange={theme.setPref} />
+      <NavBar
+        view="verified-detail"
+        language={language}
+        onLanguageChange={setLanguage}
+        onNavigate={() => {}}
+        theme={theme.pref}
+        onThemeChange={theme.setPref}
+      />
       <main className="mx-auto max-w-4xl px-4 py-6 sm:py-10">
         <VerifiedSchemeView
           record={record}

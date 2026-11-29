@@ -10,6 +10,12 @@ export default {
       perMinute: 10,
       schema: SearchRequestSchema,
       // Don't keep ungrounded fallback results for 24h: grounded results may be available again soon.
-      run: (input) => cached("search", input, () => searchSchemes(input.query, input.profile), (r) => r.grounded),
+      run: (input) =>
+        cached(
+          "search",
+          input,
+          () => searchSchemes(input.query, input.profile),
+          (r) => r.grounded,
+        ),
     }),
 };

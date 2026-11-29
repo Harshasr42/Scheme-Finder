@@ -77,7 +77,9 @@ describe("matchScheme verdict", () => {
   });
 
   it("needs the student to confirm mandatory conditions code can't check", () => {
-    const r: SchemeRules = { other_conditions: [{ id: "recognised_institution", mandatory: true, source_quote: q, text: "Your institution is recognised." }] };
+    const r: SchemeRules = {
+      other_conditions: [{ id: "recognised_institution", mandatory: true, source_quote: q, text: "Your institution is recognised." }],
+    };
     expect(verdict({}, r)).toBe("needs_details");
     expect(verdict({}, r, { recognised_institution: true })).toBe("likely_eligible");
     expect(verdict({}, r, { recognised_institution: false })).toBe("likely_not_eligible");
@@ -108,7 +110,9 @@ describe("deadlineStatus", () => {
 
   it("is unverified unless the deadline was checked on the portal", () => {
     expect(deadlineStatus({ ...verified, deadline_verified_on: null }, "2026-08-01")).toBe("unverified");
-    expect(deadlineStatus({ application_open: null, application_deadline: null, deadline_verified_on: null }, "2026-08-01")).toBe("unverified");
+    expect(deadlineStatus({ application_open: null, application_deadline: null, deadline_verified_on: null }, "2026-08-01")).toBe(
+      "unverified",
+    );
   });
 
   it("is open from the opening date through the deadline day", () => {
