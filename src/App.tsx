@@ -50,11 +50,19 @@ function ErrorNotice({ title, message, onRetry }: { title: string; message: stri
 
 const MYSCHEME_SEARCH_URL = "https://www.myscheme.gov.in/search";
 
-/** Model links are shown only if the server kept them (http(s), and .gov.in/.nic.in when ungrounded). */
-function schemeLink(scheme: Scheme) {
-  return scheme.officialLink
-    ? { href: scheme.officialLink, label: "Official Portal", applyLabel: "Apply on Official Portal" }
-    : { href: MYSCHEME_SEARCH_URL, label: "Search on myscheme.gov.in", applyLabel: "Search on myscheme.gov.in" };
+type SchemeLink = { href: string; label: string; applyLabel: string };
+
+const MYSCHEME_LINK: SchemeLink = { href: MYSCHEME_SEARCH_URL, label: "Search on myscheme.gov.in", applyLabel: "Search on myscheme.gov.in" };
+
+/**
+ * Links for a scheme, most relevant first. The server only keeps http(s) links (and only .gov.in/.nic.in
+ * when ungrounded). Ungrounded links are model guesses, so they're labelled unverified and paired with myscheme.gov.in.
+ */
+function schemeLinks(scheme: Scheme, grounded: boolean): SchemeLink[] {
+  if (!scheme.officialLink) return [MYSCHEME_LINK];
+  if (grounded) return [{ href: scheme.officialLink, label: "Official Portal", applyLabel: "Apply on Official Portal" }];
+  const unverified = "Department website (unverified)";
+  return [{ href: scheme.officialLink, label: unverified, applyLabel: unverified }, MYSCHEME_LINK];
 }
 
 function OutdatedNotice() {
@@ -495,14 +503,19 @@ export default function App() {
                       </span>
                       <h1 className="text-3xl font-display font-bold mb-4">{selectedScheme.name}</h1>
                     </div>
-                    <a
-                      href={schemeLink(selectedScheme).href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-emerald-600 hover:underline text-sm flex items-center gap-1 shrink-0"
-                    >
-                      {schemeLink(selectedScheme).label} <ArrowRight className="w-3 h-3" />
-                    </a>
+                    <div className="flex flex-col items-end gap-1 shrink-0">
+                      {schemeLinks(selectedScheme, resultsGrounded).map((link) => (
+                        <a
+                          key={link.href}
+                          href={link.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-emerald-600 hover:underline text-sm flex items-center gap-1"
+                        >
+                          {link.label} <ArrowRight className="w-3 h-3" />
+                        </a>
+                      ))}
+                    </div>
                   </div>
                   <p className="text-stone-600 text-lg leading-relaxed">{selectedScheme.description}</p>
                 </div>
@@ -635,14 +648,24 @@ export default function App() {
                             </li>
                           ))}
                         </ul>
-                        <a
-                          href={schemeLink(selectedScheme).href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="w-full mt-6 bg-emerald-600 text-white py-3 rounded-xl font-bold hover:bg-emerald-700 transition-all flex items-center justify-center gap-2"
-                        >
-                          {schemeLink(selectedScheme).applyLabel} <ArrowRight className="w-4 h-4" />
-                        </a>
+                        <div className="mt-6 space-y-2">
+                          {schemeLinks(selectedScheme, resultsGrounded).map((link, i) => (
+                            <a
+                              key={link.href}
+                              href={link.href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className={cn(
+                                "w-full py-3 rounded-xl font-bold transition-all flex items-center justify-center gap-2",
+                                i === 0
+                                  ? "bg-emerald-600 text-white hover:bg-emerald-700"
+                                  : "border border-emerald-200 text-emerald-700 hover:bg-emerald-50"
+                              )}
+                            >
+                              {link.applyLabel} <ArrowRight className="w-4 h-4" />
+                            </a>
+                          ))}
+                        </div>
                       </section>
                     )}
                   </div>
