@@ -1,8 +1,8 @@
-# YojanaSetu: AI Scheme Finder
+# YojanaSetu · Scheme Finder
 
-Discover Indian government welfare schemes and check your eligibility in plain language, in 12 Indian languages.
+A multilingual prototype for discovering Indian government welfare schemes and exploring possible eligibility in plain language. The app uses search-grounded Gemini calls; it does not make official eligibility decisions. Confirm current requirements and deadlines on the linked government source before applying.
 
-> A full README (screenshots, architecture, module docs) is coming in Phase 4. This covers setup and deployment.
+**Start here:** Search for a scheme, open a result, and compare its eligibility summary with the original source. Use the [local instructions](#local-development) for the full app; the Vite-only command runs the interface without the API.
 
 ## Stack
 React 19 + Vite + Tailwind CSS v4 on the frontend. Vercel serverless functions in `/api` call Google Gemini (with Google Search grounding). Upstash Redis is optional and adds rate limiting and caching.
